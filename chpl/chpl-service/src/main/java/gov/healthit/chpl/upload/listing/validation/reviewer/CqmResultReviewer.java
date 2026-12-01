@@ -40,12 +40,27 @@ public class CqmResultReviewer implements Reviewer {
         if (!CollectionUtils.isEmpty(listing.getCqmResults())) {
             listing.getCqmResults().stream()
                     .filter(cqmResult -> BooleanUtils.isTrue(cqmResult.getSuccess()))
-                    .forEach(cqmResult -> reviewCqmResultRequiredFields(listing, cqmResult, cqmsToRemove));
+                    .forEach(cqmResult -> {
+                        reviewCqmResultRequiredFields(listing, cqmResult, cqmsToRemove);
+                    });
             listing.getCqmResults().removeAll(cqmsToRemove);
         }
 
         cqmAttestedCriteriaReviewer.review(listing);
         attestedCriteriaCqmReviewer.review(listing);
+
+        //the above reviewers might have removed cqm criteria so here is where we should put the check for
+        //the presence of mapped criteria
+        //TODO is this right to do? What about existing listings where all the criteria are removed with c4?
+        cqmsToRemove.clear();
+        if (!CollectionUtils.isEmpty(listing.getCqmResults())) {
+            listing.getCqmResults().stream()
+                    .filter(cqmResult -> BooleanUtils.isTrue(cqmResult.getSuccess()))
+                    .forEach(cqmResult -> {
+                        reviewCqmResultHasMappedCriteria(listing, cqmResult, cqmsToRemove);
+                    });
+            listing.getCqmResults().removeAll(cqmsToRemove);
+        }
     }
 
     private void reviewCqmResultRequiredFields(CertifiedProductSearchDetails listing, CQMResultDetails cqmResult,
@@ -89,4 +104,11 @@ public class CqmResultReviewer implements Reviewer {
                 .findAny().isPresent();
     }
 
+    private void reviewCqmResultHasMappedCriteria(CertifiedProductSearchDetails listing, CQMResultDetails cqmResult,
+            List<CQMResultDetails> cqmsToRemove) {
+        if (cqmResult.getCmsId() != null && CollectionUtils.isEmpty(cqmResult.getCriteria())) {
+            listing.addWarningMessage(msgUtil.getMessage("listing.cqm.missingMappedCriteria", cqmResult.getCmsId()));
+            cqmsToRemove.add(cqmResult);
+        }
+    }
 }

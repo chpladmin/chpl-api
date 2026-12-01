@@ -60,6 +60,7 @@ public class CqmNormalizer {
                     normalizeCmsId(cqmResult);
                     populateCqmCriterionData(listing, cqmResult);
                     populateMappedCriteriaIds(listing, cqmResult);
+                    removeRemovedMappedCriteria(cqmResult);
                     normalizeSuccessValue(cqmResult);
                 });
         }
@@ -176,6 +177,10 @@ public class CqmNormalizer {
             return false;
         }
         return true;
+    }
+
+    private void removeRemovedMappedCriteria(CQMResultDetails cqmResult) {
+        cqmResult.getCriteria().removeIf(crit -> criterionService.get(crit.getCertificationId()).isRemoved());
     }
 
     private void addUnattestedCqms(CertifiedProductSearchDetails listing) {

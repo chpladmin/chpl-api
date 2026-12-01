@@ -23,6 +23,7 @@ import gov.healthit.chpl.cqm.dao.CQMResultDetailsDAO;
 import gov.healthit.chpl.domain.comparator.CQMCriteriaComparator;
 import gov.healthit.chpl.domain.comparator.CQMResultComparator;
 import gov.healthit.chpl.domain.concept.CertificationEditionConcept;
+import gov.healthit.chpl.service.CertificationCriterionService;
 import lombok.extern.log4j.Log4j2;
 
 @Component
@@ -31,6 +32,7 @@ public class CqmResultsService {
     private CQMResultDetailsDAO cqmResultDetailsDAO;
     private CQMResultDAO cqmResultDao;
     private CqmCriterionService cqmCriterionService;
+    private CertificationCriterionService criteriaService;
 
     private CQMCriteriaComparator cqmCriteriaComparator;
     private CQMResultComparator cqmResultComparator;
@@ -38,10 +40,12 @@ public class CqmResultsService {
     @Autowired
     public CqmResultsService(CQMResultDetailsDAO cqmResultDetailsDAO, CQMResultDAO cqmResultDao,
             CqmCriterionService cqmCriterionService,
+            CertificationCriterionService criteriaService,
             CQMCriteriaComparator cqmCriteriaComparator) {
         this.cqmResultDetailsDAO = cqmResultDetailsDAO;
         this.cqmResultDao = cqmResultDao;
         this.cqmCriterionService = cqmCriterionService;
+        this.criteriaService = criteriaService;
         this.cqmCriteriaComparator = cqmCriteriaComparator;
         this.cqmResultComparator = new CQMResultComparator();
     }
@@ -109,6 +113,7 @@ public class CqmResultsService {
         //sort everything
         groupedCqmResults.stream()
             .forEach(cqmResult -> {
+                removeRemovedCriteria(cqmResult);
                 sortCqmCriteriaMapping(cqmResult);
                 sortSuccessVersions(cqmResult);
                 sortAllVersions(cqmResult);
@@ -172,6 +177,10 @@ public class CqmResultsService {
             .filter(cqmCrit -> cqmCrit.getCmsId().equals(cmsId))
             .map(cqmCrit -> cqmCrit.getCqmVersion())
             .collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    private void removeRemovedCriteria(CQMResultDetails cqmResult) {
+        cqmResult.getCriteria().removeIf(crit -> criteriaService.get(crit.getCertificationId()).isRemoved());
     }
 
     private void sortCqmCriteriaMapping(CQMResultDetails cqmResult) {
