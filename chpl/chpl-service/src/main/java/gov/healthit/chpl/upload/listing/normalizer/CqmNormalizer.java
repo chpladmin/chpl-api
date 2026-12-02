@@ -180,7 +180,7 @@ public class CqmNormalizer {
     }
 
     private void removeRemovedMappedCriteria(CQMResultDetails cqmResult) {
-        cqmResult.getCriteria().removeIf(crit -> criterionService.get(crit.getCertificationId()).isRemoved());
+        cqmResult.getCriteria().removeIf(crit -> crit.getCertificationId() != null && criterionService.get(crit.getCertificationId()) != null && criterionService.get(crit.getCertificationId()).isRemoved());
     }
 
     private void addUnattestedCqms(CertifiedProductSearchDetails listing) {

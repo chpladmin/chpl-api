@@ -180,7 +180,7 @@ public class CqmResultsService {
     }
 
     private void removeRemovedCriteria(CQMResultDetails cqmResult) {
-        cqmResult.getCriteria().removeIf(crit -> criteriaService.get(crit.getCertificationId()).isRemoved());
+        cqmResult.getCriteria().removeIf(crit -> crit.getCertificationId() != null && criteriaService.get(crit.getCertificationId()) != null && criteriaService.get(crit.getCertificationId()).isRemoved());
     }
 
     private void sortCqmCriteriaMapping(CQMResultDetails cqmResult) {
