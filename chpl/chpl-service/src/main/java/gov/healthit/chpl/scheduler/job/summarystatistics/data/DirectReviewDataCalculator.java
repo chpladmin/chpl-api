@@ -1,6 +1,7 @@
 package gov.healthit.chpl.scheduler.job.summarystatistics.data;
 
 import java.time.temporal.ChronoUnit;
+import java.util.Date;
 import java.util.stream.Collectors;
 
 import org.apache.commons.collections.CollectionUtils;
@@ -132,7 +133,9 @@ public class DirectReviewDataCalculator {
     }
 
     private Long getDirectReviewDaysOpen(DirectReview dr) {
+        Date drEndDate = dr.getEndDate() != null ? dr.getEndDate() : new Date();
+
         return Math.abs(ChronoUnit.DAYS.between(dr.getStartDate().toInstant(),
-                dr.getEndDate().toInstant()));
+                drEndDate.toInstant()));
     }
 }
