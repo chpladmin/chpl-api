@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.Strings;
 import org.ff4j.FF4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -557,7 +558,8 @@ public class ListingMergeService {
         }
 
         CQMResultCertification matchedCurrCqmCert = currCqmCerts.stream()
-            .filter(currCqmCert -> Objects.equals(currCqmCert.getCriterion().getId(), updatedCqmCert.getCriterion().getId()))
+            .filter(currCqmCert -> ObjectUtils.allNotNull(currCqmCert.getCriterion(), updatedCqmCert.getCriterion())
+                        && Objects.equals(currCqmCert.getCriterion().getId(), updatedCqmCert.getCriterion().getId()))
             .findAny()
             .orElse(null);
         if (matchedCurrCqmCert != null) {
