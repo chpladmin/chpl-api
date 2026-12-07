@@ -1,5 +1,17 @@
 # Release Notes
 
+## Version 54.6.0
+_7 December 2026_
+
+### Features
+* Consider removed status of certain criteria during validation
+
+### Bug Fixes
+* Handle null direct review end date in summary statistics
+* Un-deprecate the "sed" field
+
+---
+
 ## Version 54.5.0
 _23 November 2026_
 
