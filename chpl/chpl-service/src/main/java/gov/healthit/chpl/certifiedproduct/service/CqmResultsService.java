@@ -14,6 +14,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import gov.healthit.chpl.certificationCriteria.CertificationCriterion;
 import gov.healthit.chpl.cqm.CQMCriterion;
 import gov.healthit.chpl.cqm.CQMResultCertification;
 import gov.healthit.chpl.cqm.CQMResultDetails;
@@ -24,6 +25,7 @@ import gov.healthit.chpl.domain.comparator.CQMCriteriaComparator;
 import gov.healthit.chpl.domain.comparator.CQMResultComparator;
 import gov.healthit.chpl.domain.concept.CertificationEditionConcept;
 import gov.healthit.chpl.service.CertificationCriterionService;
+import gov.healthit.chpl.service.CertificationCriterionService.Criteria2015;
 import lombok.extern.log4j.Log4j2;
 
 @Component
@@ -36,6 +38,7 @@ public class CqmResultsService {
 
     private CQMCriteriaComparator cqmCriteriaComparator;
     private CQMResultComparator cqmResultComparator;
+    private CertificationCriterion c4;
 
     @Autowired
     public CqmResultsService(CQMResultDetailsDAO cqmResultDetailsDAO, CQMResultDAO cqmResultDao,
@@ -48,6 +51,7 @@ public class CqmResultsService {
         this.criteriaService = criteriaService;
         this.cqmCriteriaComparator = cqmCriteriaComparator;
         this.cqmResultComparator = new CQMResultComparator();
+        this.c4 = criteriaService.get(Criteria2015.C_4);
     }
 
     public static boolean isNqfType(CQMResultDetails cqm) {
@@ -113,7 +117,7 @@ public class CqmResultsService {
         //sort everything
         groupedCqmResults.stream()
             .forEach(cqmResult -> {
-                removeRemovedCriteria(cqmResult);
+                removeC4RemovedCriteria(cqmResult);
                 sortCqmCriteriaMapping(cqmResult);
                 sortSuccessVersions(cqmResult);
                 sortAllVersions(cqmResult);
@@ -179,8 +183,11 @@ public class CqmResultsService {
             .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
-    private void removeRemovedCriteria(CQMResultDetails cqmResult) {
-        cqmResult.getCriteria().removeIf(crit -> crit.getCertificationId() != null && criteriaService.get(crit.getCertificationId()) != null && criteriaService.get(crit.getCertificationId()).isRemoved());
+    private void removeC4RemovedCriteria(CQMResultDetails cqmResult) {
+        cqmResult.getCriteria().removeIf(crit -> crit.getCertificationId() != null
+                && criteriaService.get(crit.getCertificationId()) != null
+                && criteriaService.get(crit.getCertificationId()).isRemoved()
+                && crit.getCertificationId().equals(c4.getId()));
     }
 
     private void sortCqmCriteriaMapping(CQMResultDetails cqmResult) {
