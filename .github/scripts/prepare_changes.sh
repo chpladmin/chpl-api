@@ -16,9 +16,10 @@
 #   --ticket     the Jira key named in the commit message and PR body (default: the placeholder OCD-nnnn)
 #   --no-build   edit the poms but do not run the build and tests
 #
-# The scan reads development, but the fix goes to staging, and the two can differ. Each bump is
-# therefore re-checked against the poms in this checkout, and kept only when staging declares the
-# package with exactly the version that was scanned. A version is changed where it is written: the
+# The scan reads the repository's default branch (staging), but the poms can change between the scan
+# and the fix, and a scan may have read a different checkout. Each bump is therefore re-checked
+# against the poms in this checkout, and kept only when staging declares the package with exactly
+# the version that was scanned. A version is changed where it is written: the
 # literal in the dependency, or the property it points to (searched in the same pom, then each
 # parent pom).
 #

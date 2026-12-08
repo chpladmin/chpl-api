@@ -14,7 +14,7 @@
 #                  [--cards-dir DIR] [--dry-run] [--no-build]
 #
 #   --report        the Trivy JSON of the repository scan (run_scans.sh writes repo.json)
-#   --scan-root     the checkout that was scanned (development)
+#   --scan-root     the checkout that was scanned (the default branch, staging)
 #   --staging-root  a clean git checkout of staging, with full history and push access; the branch is
 #                   made here and development is merged here
 #   --out-dir       receives selection.json, ticket-draft.json/.md, changes/ (diff, texts, build log),
@@ -79,6 +79,13 @@ for tool in jq git gh curl; do
 done
 
 STAGING=${STAGING%/}
+SCAN_ROOT=${SCAN_ROOT%/}
+# The workflow checks staging out a second time inside the checkout that was scanned. Those poms are
+# the same files again, and must not be counted twice, so the selector is told to skip that directory.
+skip_args=()
+case "$STAGING/" in
+  "$SCAN_ROOT"/*) skip_args=(--skip-dir "${STAGING#"$SCAN_ROOT"/}") ;;
+esac
 REMOTE=${GIT_REMOTE:-origin}
 STAGING_BRANCH=${STAGING_BRANCH:-staging}
 DEV_BRANCH=${DEV_BRANCH:-development}
@@ -192,13 +199,13 @@ jira_init || fail_before_ticket "jira settings"
 
 step "select fixes"
 "$HERE/select_fixes.sh" --report "$REPORT" --repo-root "$SCAN_ROOT" --out "$OUT/selection-initial.json" \
-  || fail_before_ticket "select fixes"
+  "${skip_args[@]}" || fail_before_ticket "select fixes"
 
 step "check existing tickets"
 "$HERE/find_blocked.sh" --selection "$OUT/selection-initial.json" --out "$OUT/blocked.txt" \
   || fail_before_ticket "check existing tickets"
 "$HERE/select_fixes.sh" --report "$REPORT" --repo-root "$SCAN_ROOT" --out "$OUT/selection.json" \
-  --blocked-labels "$OUT/blocked.txt" || fail_before_ticket "select fixes"
+  --blocked-labels "$OUT/blocked.txt" "${skip_args[@]}" || fail_before_ticket "select fixes"
 [ "$(jq_text '.eligible | length' "$(native_path "$OUT/selection.json")")" -gt 0 ] || finish nothing_to_do
 
 # --- 2. what staging actually needs: edit the poms before any ticket exists -------------------

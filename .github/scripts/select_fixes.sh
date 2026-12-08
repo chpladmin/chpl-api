@@ -7,13 +7,16 @@
 # stay on the runner (or on the developer's machine).
 #
 # Usage:
-#   select_fixes.sh --report repo.json --repo-root DIR --out selection.json [--blocked-labels FILE]
+#   select_fixes.sh --report repo.json --repo-root DIR --out selection.json [--blocked-labels FILE] [--skip-dir DIR]...
 #
 #   --report          Trivy JSON report of the repository scan (run_scans.sh writes repo.json)
 #   --repo-root       the checkout the report describes; its pom.xml files say which packages
 #                     are declared directly (bin/, target/, node_modules/ and .git are ignored)
 #   --out             where the selection JSON is written
 #   --blocked-labels  optional file, one bump label per line: bumps that already have a ticket
+#   --skip-dir        optional, repeatable: a directory under --repo-root (relative, e.g. staging) whose
+#                     poms are not searched. The workflow checks staging out a second time inside the
+#                     checkout that was scanned; those poms are the same files and must not count twice.
 #
 # A finding is a candidate for an automatic fix when it is CRITICAL or HIGH, comes from a Maven
 # (pom) result and has a fixed version that
@@ -34,7 +37,7 @@ set -u
 set -o pipefail
 
 usage() {
-  echo "usage: select_fixes.sh --report FILE --repo-root DIR --out FILE [--blocked-labels FILE]" >&2
+  echo "usage: select_fixes.sh --report FILE --repo-root DIR --out FILE [--blocked-labels FILE] [--skip-dir DIR]..." >&2
   exit 2
 }
 
@@ -42,12 +45,14 @@ REPORT=
 REPO_ROOT=
 OUT=
 BLOCKED_FILE=
+SKIP_DIRS=()
 while [ $# -gt 0 ]; do
   case $1 in
     --report) REPORT=${2:-}; shift 2 ;;
     --repo-root) REPO_ROOT=${2:-}; shift 2 ;;
     --out) OUT=${2:-}; shift 2 ;;
     --blocked-labels) BLOCKED_FILE=${2:-}; shift 2 ;;
+    --skip-dir) SKIP_DIRS+=("${2:-}"); shift 2 ;;
     *) usage ;;
   esac
 done
@@ -70,7 +75,11 @@ trap 'rm -rf "$workdir"' EXIT
 # Which packages do the pom.xml files declare as dependencies? One "group:artifact<TAB>pom" line
 # per declaration. The awk program reads each <dependency> block, ignoring <exclusions>, and is a
 # single process because spawning one per package is very slow under Git Bash on Windows.
-(cd "$REPO_ROOT" && find . \( -name bin -o -name target -o -name node_modules -o -name .git \) -prune \
+prune_args=(-name bin -o -name target -o -name node_modules -o -name .git)
+for skip in "${SKIP_DIRS[@]}"; do
+  prune_args+=(-o -path "./$skip")
+done
+(cd "$REPO_ROOT" && find . \( "${prune_args[@]}" \) -prune \
      -o -name pom.xml -print | sed 's|^\./||' | sort) > "$workdir/poms.txt" || exit 2
 mapfile -t poms < "$workdir/poms.txt"
 : > "$workdir/declared.tsv"

@@ -94,7 +94,7 @@ def table($header; $rows):
     description: (
       [ "Created automatically by the nightly security scan. Run: \($runUrl)",
         "",
-        "The scan reads the \(code("development")) branch. The updates below are prepared on a new branch off \(code("staging")) and opened as a pull request to \(code("staging")).",
+        "The scan reads the \(code("staging")) branch. The updates below are prepared on a new branch off \(code("staging")), opened as a pull request to \(code("staging")), and merged into \(code("development")) when the build and tests pass.",
         "",
         h2("Dependency updates") ]
       + table(["Package", "Installed", "Update to", "Severity", "CVEs"];
