@@ -16,8 +16,8 @@
 #
 #   --selection  the JSON written by select_fixes.sh
 #   --run-url    link to the workflow run, shown in the ticket (the ticket is tied to the run)
-#   --out-dir    receives ticket-draft.json (the Jira create-issue payload) and ticket-draft.md
-#                (a readable preview of the same fields)
+#   --out-dir    receives ticket-draft.json (the Jira create-issue payload, with the description in
+#                Jira wiki markup) and ticket-draft.md (a markdown preview of the same fields)
 #   --date       scan date shown in the summary (default: today)
 #
 # When the selection has nothing eligible, no draft is written and any draft left in --out-dir by
@@ -65,16 +65,25 @@ draft=none
 if [ "$(jq_text '.eligible | length' "$selection_path")" -gt 0 ]; then
   mkdir -p "$OUT_DIR" || exit 2
 
+  # The same data is rendered twice: as Jira wiki markup for the ticket (the REST API v2 takes wiki
+  # markup, not markdown) and as markdown for the preview a person reads.
   read -r -d '' PAYLOAD_PROGRAM <<'JQ'
-# Markdown-safe text: one line, and no pipe that would end a table cell.
-def esc: gsub("\r?\n"; " ") | gsub("\\|"; "\\|");
-def link($text; $url): if $url == "" then $text else "[\($text)](\($url))" end;
+# One line, with the characters this format would interpret made literal.
+def esc: gsub("\r?\n"; " ")
+         | if $wiki then gsub("(?<c>[\\[\\]{}|*])"; "\\" + .c) else gsub("\\|"; "\\|") end;
+def link($text; $url):
+  if $url == "" then $text elif $wiki then "[\($text)|\($url)]" else "[\($text)](\($url))" end;
+def code($text): if $wiki then "{{\($text)}}" else "`\($text)`" end;
+def bold($text): if $wiki then "*\($text)*" else "**\($text)**" end;
+def h2($text): if $wiki then "h2. \($text)" else "## \($text)" end;
+def h3($text): if $wiki then "h3. \($text)" else "### \($text)" end;
 def cves: map(link(.id | esc; .url)) | join(", ");
 def plural($n; $one; $many): if $n == 1 then $one else $many end;
+def row: "| " + join(" | ") + " |";
 def table($header; $rows):
   if ($rows | length) == 0 then []
-  else ["", "| " + ($header | join(" | ")) + " |", "| " + ($header | map("---") | join(" | ")) + " |"]
-       + ($rows | map("| " + join(" | ") + " |"))
+  elif $wiki then ["", "|| " + ($header | join(" || ")) + " ||"] + ($rows | map(row))
+  else ["", ($header | row), ($header | map("---") | row)] + ($rows | map(row))
   end;
 
 .eligible as $eligible
@@ -85,29 +94,35 @@ def table($header; $rows):
     description: (
       [ "Created automatically by the nightly security scan. Run: \($runUrl)",
         "",
-        "The scan reads the `development` branch. The updates below are prepared on a new branch off `staging` and opened as a pull request to `staging`.",
+        "The scan reads the \(code("development")) branch. The updates below are prepared on a new branch off \(code("staging")) and opened as a pull request to \(code("staging")).",
         "",
-        "## Dependency updates" ]
+        h2("Dependency updates") ]
       + table(["Package", "Installed", "Update to", "Severity", "CVEs"];
               $eligible | map([.package, .installed, .target, .severity, (.cves | cves)]))
-      + ["", "### Details"]
-      + ($eligible | map("- **\(.package)**" , (.cves[] | "  - \(link(.id | esc; .url)) \(.severity): \(.title | esc)")))
+      + ["", h3("Details")]
+      + ($eligible | map((if $wiki then "* " else "- " end) + bold(.package),
+                         (.cves[] | (if $wiki then "** " else "  - " end)
+                                    + "\(link(.id | esc; .url)) \(.severity): \(.title | esc)")))
       + [ "",
-          "## What happens next",
+          h2("What happens next"),
           "",
-          "The workflow creates a branch named after this ticket off `staging` with these version updates, runs the build and tests, and opens one pull request to `staging`. If a step fails, this ticket is labelled `cve-automation-failed` and a comment names the failed step." ]
+          "The workflow creates a branch named after this ticket off \(code("staging")) with these version updates, runs the build and tests, and opens one pull request to \(code("staging")). If a step fails, this ticket is labelled \(code("cve-automation-failed")) and a comment names the failed step." ]
       | join("\n")),
     components: [{name: "System-Admin"}]
   }
 | {fields: {project: {key: "OCD"}, issuetype: {name: "Task"}, summary, description, components, labels}}
 JQ
 
-  jq_text --arg runUrl "$RUN_URL" --arg date "$SCAN_DATE" "$PAYLOAD_PROGRAM" "$selection_path" > "$draft_json" \
+  jq_text --argjson wiki true --arg runUrl "$RUN_URL" --arg date "$SCAN_DATE" "$PAYLOAD_PROGRAM" "$selection_path" \
+    > "$draft_json" || { rm -f "$draft_json"; echo "drafting failed" >&2; exit 2; }
+  markdown_description=$(jq_text -r --argjson wiki false --arg runUrl "$RUN_URL" --arg date "$SCAN_DATE" \
+    "$PAYLOAD_PROGRAM | .fields.description" "$selection_path") \
     || { rm -f "$draft_json"; echo "drafting failed" >&2; exit 2; }
 
-  jq_text -r '.fields | "# Draft Jira ticket\n\nNothing has been created in Jira. This is what the workflow would create.\n\n"
+  jq_text -r --arg description "$markdown_description" '.fields | "# Draft Jira ticket\n\nNothing has been created in Jira. This is what the workflow would create.\n\n"
                 + "- Project: \(.project.key)\n- Type: \(.issuetype.name)\n- Component: \(.components | map(.name) | join(", "))\n"
-                + "- Summary: \(.summary)\n- Labels: \(.labels | join(", "))\n\n## Description\n\n\(.description)\n"' \
+                + "- Summary: \(.summary)\n- Labels: \(.labels | join(", "))\n\n"
+                + "## Description\n\n(Shown as markdown for reading. ticket-draft.json holds the same text as Jira wiki markup, which is what is sent.)\n\n\($description)\n"' \
     "$(native_path "$draft_json")" > "$draft_md" || { rm -f "$draft_json" "$draft_md"; echo "drafting failed" >&2; exit 2; }
   draft=written
 fi
