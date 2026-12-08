@@ -11,7 +11,7 @@
 #
 # Usage:
 #   cve_autofix.sh --report repo.json --scan-root DIR --staging-root DIR --out-dir DIR --run-url URL
-#                  [--dry-run] [--no-build]
+#                  [--cards-dir DIR] [--dry-run] [--no-build]
 #
 #   --report        the Trivy JSON of the repository scan (run_scans.sh writes repo.json)
 #   --scan-root     the checkout that was scanned (development)
@@ -22,6 +22,8 @@
 #   --run-url       link to the workflow run, put on the ticket and in failure comments
 #   --dry-run       select, check staging and draft the ticket, then stop: nothing is created or pushed
 #   --no-build      skip the build and tests (for trying the flow locally)
+#   --cards-dir     also write the Teams card, card-90.json, here (the folder of the scan cards, so
+#                   post_cards.sh posts it last); built for every outcome, including failures
 #
 # Environment: JIRA_BASE_URL, JIRA_API_TOKEN, optional JIRA_USER (lib_autofix.sh); gh must be logged in
 # (GH_TOKEN). Optional: GH_REPO (default chpladmin/chpl-api), GIT_REMOTE (origin), STAGING_BRANCH
@@ -43,7 +45,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/lib_autofix.sh"
 
 usage() {
-  echo "usage: cve_autofix.sh --report FILE --scan-root DIR --staging-root DIR --out-dir DIR --run-url URL [--dry-run] [--no-build]" >&2
+  echo "usage: cve_autofix.sh --report FILE --scan-root DIR --staging-root DIR --out-dir DIR --run-url URL [--cards-dir DIR] [--dry-run] [--no-build]" >&2
   exit 2
 }
 
@@ -53,6 +55,7 @@ STAGING=
 OUT=
 RUN_URL=
 DRY_RUN=0
+CARDS_DIR=
 BUILD=1
 while [ $# -gt 0 ]; do
   case $1 in
@@ -63,6 +66,7 @@ while [ $# -gt 0 ]; do
     --run-url) RUN_URL=${2:-}; shift 2 ;;
     --dry-run) DRY_RUN=1; shift ;;
     --no-build) BUILD=0; shift ;;
+    --cards-dir) CARDS_DIR=${2:-}; shift 2 ;;
     *) usage ;;
   esac
 done
@@ -91,6 +95,7 @@ mkdir -p "$OUT" || exit 2
 OUT=$(cd "$OUT" && pwd)
 rm -rf "$OUT/changes" "$OUT"/result.json "$OUT"/selection*.json "$OUT"/blocked.txt "$OUT"/ticket-* \
        "$OUT"/git.log "$OUT"/gh.log
+[ -z "$CARDS_DIR" ] || rm -f "$CARDS_DIR/card-90.json"
 
 # --- state, and how a run ends ----------------------------------------------------------------
 STEP=
@@ -133,6 +138,8 @@ write_result() {
      skipped_unbumpable: ($changes.skipped_unbumpable // []),
      no_fix: ($selection.counts.no_fix // 0)}' | tr -d '\r' > "$OUT/result.json"
   result_written=1
+  [ -z "$CARDS_DIR" ] || "$HERE/autofix_card.sh" --result "$OUT/result.json" --out "$CARDS_DIR/card-90.json" \
+    || echo "could not build the Teams card"
 }
 
 on_exit() {
