@@ -1,4 +1,4 @@
-package gov.healthit.chpl.report.attestation;
+package gov.healthit.chpl.report.changeRequest.attestation;
 
 import java.util.List;
 import java.util.stream.Collectors;

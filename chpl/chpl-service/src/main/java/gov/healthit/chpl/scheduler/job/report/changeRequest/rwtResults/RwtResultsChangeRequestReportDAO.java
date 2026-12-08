@@ -14,8 +14,12 @@ import lombok.extern.log4j.Log4j2;
 @Component
 public class RwtResultsChangeRequestReportDAO extends BaseDAOImpl {
 
-    public List<RwtResultsChangeRequestSummary> getReportByDate(LocalDate date) {
-        return getEntitiesByDate(date).stream()
+    public List<RwtResultsChangeRequestSummary> getAllReports() {
+        Query query = entityManager.createQuery("SELECT entities "
+                + "FROM RwtResultsChangeRequestReportEntity entities "
+                + "WHERE (NOT deleted = true)", RwtResultsChangeRequestReportEntity.class);
+        List<RwtResultsChangeRequestReportEntity> entities = query.getResultList();
+        return entities.stream()
                 .map(entity -> entity.toDomain())
                 .toList();
     }

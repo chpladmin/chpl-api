@@ -14,8 +14,13 @@ import lombok.extern.log4j.Log4j2;
 @Component
 public class SbulChangeRequestReportDAO extends BaseDAOImpl {
 
-    public List<SbulChangeRequestSummary> getReportByDate(LocalDate date) {
-        return getEntitiesByDate(date).stream()
+    public List<SbulChangeRequestSummary> getAllReports() {
+        Query query = entityManager.createQuery("SELECT entities "
+                + "FROM SbulChangeRequestReportEntity entities "
+                + "WHERE (NOT deleted = true)", SbulChangeRequestReportEntity.class);
+        List<SbulChangeRequestReportEntity> entities = query.getResultList();
+
+        return entities.stream()
                 .map(entity -> entity.toDomain())
                 .toList();
     }

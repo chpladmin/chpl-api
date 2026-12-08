@@ -1,0 +1,34 @@
+package gov.healthit.chpl.report.changeRequest.rwtResults;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import gov.healthit.chpl.scheduler.job.report.changeRequest.rwtResults.RwtResultsChangeRequestReportDAO;
+import gov.healthit.chpl.scheduler.job.report.changeRequest.rwtResults.RwtResultsChangeRequestSummary;
+import lombok.extern.log4j.Log4j2;
+
+@Log4j2
+@Component
+public class RwtResultsReportService {
+
+    private RwtResultsChangeRequestReportDAO rwtResultsChangeRequestReportDao;
+
+    @Autowired
+    public RwtResultsReportService(RwtResultsChangeRequestReportDAO rwtResultsChangeRequestReportDao) {
+        this.rwtResultsChangeRequestReportDao = rwtResultsChangeRequestReportDao;
+    }
+
+    @Transactional
+    public List<RwtResultsChangeRequestSummary> getRwtResultsReports() {
+        return rwtResultsChangeRequestReportDao.getAllReports();
+    }
+
+    //TODO
+//    @Transactional
+//    public List<AttestationReportDeveloper> getAttestationReportDevelopers() {
+//        return attestationReportDAO.getAttestationReportDeveloperByAttestationPeriod();
+//    }
+}
