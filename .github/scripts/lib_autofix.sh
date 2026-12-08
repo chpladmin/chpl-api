@@ -69,3 +69,17 @@ jira_search() {
   JIRA_STATUS=$(curl "${args[@]}" "$JIRA_BASE_URL/rest/api/2/search" 2>/dev/null) || JIRA_STATUS=000
   JIRA_STATUS=${JIRA_STATUS:-000}
 }
+
+# jira_add_label KEY LABEL: returns 0 when Jira accepted the label (it answers 204).
+jira_add_label() {
+  jq -n --arg label "$2" '{update: {labels: [{add: $label}]}}' | tr -d '\r' > "$JIRA_TMP/label.json"
+  jira_request PUT "/rest/api/2/issue/$1" "$JIRA_TMP/label.json"
+  [ "$JIRA_STATUS" = 204 ]
+}
+
+# jira_add_comment KEY TEXT: returns 0 when Jira accepted the comment (it answers 201).
+jira_add_comment() {
+  jq -n --arg body "$2" '{body: $body}' | tr -d '\r' > "$JIRA_TMP/comment.json"
+  jira_request POST "/rest/api/2/issue/$1/comment" "$JIRA_TMP/comment.json"
+  [ "$JIRA_STATUS" = 201 ] || [ "$JIRA_STATUS" = 200 ]
+}
