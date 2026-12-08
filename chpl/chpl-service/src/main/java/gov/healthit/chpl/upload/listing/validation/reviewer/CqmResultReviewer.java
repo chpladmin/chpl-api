@@ -40,7 +40,9 @@ public class CqmResultReviewer implements Reviewer {
         if (!CollectionUtils.isEmpty(listing.getCqmResults())) {
             listing.getCqmResults().stream()
                     .filter(cqmResult -> BooleanUtils.isTrue(cqmResult.getSuccess()))
-                    .forEach(cqmResult -> reviewCqmResultRequiredFields(listing, cqmResult, cqmsToRemove));
+                    .forEach(cqmResult -> {
+                        reviewCqmResultRequiredFields(listing, cqmResult, cqmsToRemove);
+                    });
             listing.getCqmResults().removeAll(cqmsToRemove);
         }
 
@@ -88,5 +90,4 @@ public class CqmResultReviewer implements Reviewer {
                 .filter(ver -> ver.equals(version))
                 .findAny().isPresent();
     }
-
 }

@@ -38,12 +38,14 @@ public class CqmNormalizer {
 
     private List<CQMCriterion> allCqms;
     private List<CQMCriterion> mostRecentCqmVersions;
+    private CertificationCriterion c4;
 
     @Autowired
     public CqmNormalizer(CqmCriterionService cqmCriterionService,
             CertificationCriterionService criterionService) {
         this.cqmCriterionService = cqmCriterionService;
         this.criterionService = criterionService;
+        this.c4 = criterionService.get(Criteria2015.C_4);
     }
 
     @PostConstruct
@@ -60,6 +62,7 @@ public class CqmNormalizer {
                     normalizeCmsId(cqmResult);
                     populateCqmCriterionData(listing, cqmResult);
                     populateMappedCriteriaIds(listing, cqmResult);
+                    removeRemovedC4MappedCriteria(cqmResult);
                     normalizeSuccessValue(cqmResult);
                 });
         }
@@ -176,6 +179,13 @@ public class CqmNormalizer {
             return false;
         }
         return true;
+    }
+
+    private void removeRemovedC4MappedCriteria(CQMResultDetails cqmResult) {
+        cqmResult.getCriteria().removeIf(crit -> crit.getCertificationId() != null
+                && criterionService.get(crit.getCertificationId()) != null
+                && criterionService.get(crit.getCertificationId()).isRemoved()
+                && crit.getCertificationId().equals(c4.getId()));
     }
 
     private void addUnattestedCqms(CertifiedProductSearchDetails listing) {
