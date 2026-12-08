@@ -32,7 +32,7 @@
         <mvn.site.plugin.version>3.22.0</mvn.site.plugin.version>
         <mvn.war.plugin.version>3.5.1</mvn.war.plugin.version>
         <org.springboot.version>4.1.2</org.springboot.version>
-        <org.springdoc.version>3.2.0</org.springdoc.version>
+        <org.springdoc.version>3.2.1</org.springdoc.version>
         <org.springframework.version>7.0.9</org.springframework.version>
         <org.springsecurity.version>7.1.1</org.springsecurity.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
