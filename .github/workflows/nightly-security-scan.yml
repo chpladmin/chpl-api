@@ -41,9 +41,9 @@ jobs:
     # Only the upstream repository is scanned, never forks.
     if: github.repository == 'chpladmin/chpl-api'
     runs-on: ubuntu-latest
-    # The scans took well under this; the rest is the Maven build and tests of the automated fixes.
-    # Tune it after the first live run.
-    timeout-minutes: 90
+    # The scans took well under this. The Maven build and tests of the automated fixes took about
+    # 3 minutes on Linux with a cold cache, so this leaves a wide margin.
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: read
