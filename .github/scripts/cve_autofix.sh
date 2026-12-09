@@ -152,7 +152,7 @@ write_result() {
      no_fix: ($selection.counts.no_fix // 0)}' | tr -d '\r' > "$OUT/result.json"
   result_written=1
   [ -z "$CARDS_DIR" ] || "$HERE/autofix_card.sh" --result "$OUT/result.json" --out "$CARDS_DIR/card-90.json" \
-    || echo "could not build the Teams card"
+    --title "Automated dependency fixes: ${REPO##*/}" || echo "could not build the Teams card"
 }
 
 on_exit() {

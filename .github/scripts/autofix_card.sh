@@ -7,9 +7,11 @@
 # version change. Teams is private, so the card names packages and CVEs; this repository is
 # public, so this script's own output is counts only.
 #
-# Usage:   autofix_card.sh --result result.json --out cards/card-90.json
+# Usage:   autofix_card.sh --result result.json --out cards/card-90.json [--title TEXT]
 #   --result  the JSON written by cve_autofix.sh
 #   --out     the card file to write (its folder is created)
+#   --title   the card heading (default "Automated dependency fixes"); the nightly run adds the
+#             repository name so the channel shows which project the card is from
 #
 # Each list is capped (15 items, then "and N more"). A message must stay under what Teams accepts
 # (about 28 KB), so the cap shrinks until the card fits.
@@ -23,16 +25,18 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/lib_autofix.sh"
 
 usage() {
-  echo "usage: autofix_card.sh --result FILE --out FILE" >&2
+  echo "usage: autofix_card.sh --result FILE --out FILE [--title TEXT]" >&2
   exit 2
 }
 
 RESULT=
 OUT=
+TITLE="Automated dependency fixes"
 while [ $# -gt 0 ]; do
   case $1 in
     --result) RESULT=${2:-}; shift 2 ;;
     --out) OUT=${2:-}; shift 2 ;;
+    --title) TITLE=${2:-}; shift 2 ;;
     *) usage ;;
   esac
 done
@@ -73,7 +77,7 @@ def section($title; $items; f):
    else
      block("Nothing to fix automatically."; {spacing: "Medium"})
    end) as $headline
-| ([block("**Automated dependency fixes**"; {size: "Medium"}),
+| ([block("**\($title | md)**"; {size: "Medium"}),
      block("[Open the run](\($r.run_url))"; {}),
      $headline]
    + (if $r.outcome == "dry_run" and $r.tickets_checked == false
@@ -102,7 +106,7 @@ def section($title; $items; f):
 JQ
 
 for cap in 15 8 4 2; do
-  jq_text -c --argjson cap "$cap" "$PROGRAM" "$(native_path "$RESULT")" > "$OUT" \
+  jq_text -c --argjson cap "$cap" --arg title "$TITLE" "$PROGRAM" "$(native_path "$RESULT")" > "$OUT" \
     || { rm -f "$OUT"; echo "could not build the card" >&2; exit 2; }
   [ "$(wc -c < "$OUT")" -le "$CARD_BYTE_LIMIT" ] && break
 done
