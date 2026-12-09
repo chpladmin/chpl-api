@@ -20,7 +20,9 @@
 #   --out-dir       receives selection.json, ticket-draft.json/.md, changes/ (diff, texts, build log),
 #                   result.json and the logs of the git and gh commands
 #   --run-url       link to the workflow run, put on the ticket and in failure comments
-#   --dry-run       select, check staging and draft the ticket, then stop: nothing is created or pushed
+#   --dry-run       select, check staging and draft the ticket, then stop: nothing is created or pushed.
+#                   Without Jira settings it still runs, but skips the look at existing tickets and
+#                   says so (result.json: tickets_checked false); a live run always needs Jira
 #   --no-build      skip the build and tests (for trying the flow locally)
 #   --cards-dir     also write the Teams card, card-90.json, here (the folder of the scan cards, so
 #                   post_cards.sh posts it last); built for every outcome, including failures
@@ -112,6 +114,8 @@ pr_url=
 failed_step=
 branch_created=0
 result_written=0
+# 0 only for a dry run without Jira settings: the existing tickets were then not looked at.
+tickets_checked=1
 
 # The identity is set through the environment as well as -c: GIT_AUTHOR_* and GIT_COMMITTER_* in the
 # caller's environment would otherwise win over -c user.name and misattribute the commits.
@@ -132,7 +136,8 @@ write_result() {
   elif [ -f "$OUT/selection-initial.json" ]; then selection=$(cat "$OUT/selection-initial.json"); fi
   [ -f "$OUT/changes/changes.json" ] && changes=$(cat "$OUT/changes/changes.json")
   jq -n --argjson selection "$selection" --argjson changes "$changes" --arg outcome "$outcome" \
-        --arg ticket "$ticket" --arg pr "$pr_url" --arg step "$failed_step" --arg run "$RUN_URL" '
+        --arg ticket "$ticket" --arg pr "$pr_url" --arg step "$failed_step" --arg run "$RUN_URL" \
+        --argjson checked "$([ "$tickets_checked" = 1 ] && echo true || echo false)" '
     def orNull: if . == "" then null else . end;
     {outcome: $outcome, ticket: ($ticket | orNull), pull_request: ($pr | orNull), failed_step: ($step | orNull),
      run_url: $run,
@@ -143,6 +148,7 @@ write_result() {
      skipped_ticketed: ($selection.skipped_ticketed // []),
      skipped_not_on_staging: ($changes.skipped_not_on_staging // []),
      skipped_unbumpable: ($changes.skipped_unbumpable // []),
+     tickets_checked: $checked,
      no_fix: ($selection.counts.no_fix // 0)}' | tr -d '\r' > "$OUT/result.json"
   result_written=1
   [ -z "$CARDS_DIR" ] || "$HERE/autofix_card.sh" --result "$OUT/result.json" --out "$CARDS_DIR/card-90.json" \
@@ -195,15 +201,26 @@ finish() {
 }
 
 # --- 1. what is fixable, and what is already being handled ------------------------------------
-jira_init || fail_before_ticket "jira settings"
+# A dry run creates nothing, so it can run before Jira is connected: it then skips the look at the
+# existing tickets and says so in result.json and on the card. A live run needs Jira.
+if [ "$DRY_RUN" = 1 ] && { [ -z "${JIRA_BASE_URL:-}" ] || [ -z "${JIRA_API_TOKEN:-}" ]; }; then
+  tickets_checked=0
+else
+  jira_init || fail_before_ticket "jira settings"
+fi
 
 step "select fixes"
 "$HERE/select_fixes.sh" --report "$REPORT" --repo-root "$SCAN_ROOT" --out "$OUT/selection-initial.json" \
   "${skip_args[@]}" || fail_before_ticket "select fixes"
 
-step "check existing tickets"
-"$HERE/find_blocked.sh" --selection "$OUT/selection-initial.json" --out "$OUT/blocked.txt" \
-  || fail_before_ticket "check existing tickets"
+if [ "$tickets_checked" = 1 ]; then
+  step "check existing tickets"
+  "$HERE/find_blocked.sh" --selection "$OUT/selection-initial.json" --out "$OUT/blocked.txt" \
+    || fail_before_ticket "check existing tickets"
+else
+  step "check existing tickets (skipped: no Jira settings)"
+  : > "$OUT/blocked.txt"
+fi
 "$HERE/select_fixes.sh" --report "$REPORT" --repo-root "$SCAN_ROOT" --out "$OUT/selection.json" \
   --blocked-labels "$OUT/blocked.txt" "${skip_args[@]}" || fail_before_ticket "select fixes"
 [ "$(jq_text '.eligible | length' "$(native_path "$OUT/selection.json")")" -gt 0 ] || finish nothing_to_do

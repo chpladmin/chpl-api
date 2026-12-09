@@ -76,6 +76,9 @@ def section($title; $items; f):
 | ([block("**Automated dependency fixes**"; {size: "Medium"}),
      block("[Open the run](\($r.run_url))"; {}),
      $headline]
+   + (if $r.outcome == "dry_run" and $r.tickets_checked == false
+      then [block("Existing tickets were not checked (Jira is not connected), so some of these bumps may already have a ticket."; {color: "Warning", spacing: "None"})]
+      else [] end)
    + section("Applied"; $r.applied; "\(.package | md) \(.installed | md) -> \(.target | md)")
    + section("Major version change (manual review)"; $r.skipped_major;
              "\(.package | md) \(.installed | md) -> only fixed in \((.fixed_versions // []) | join(", ") | md)\(cveList)")
