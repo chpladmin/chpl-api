@@ -147,10 +147,16 @@ public class QuestionableUrlReportGenerator extends QuartzJob {
                 case EXPORT_DOCUMENTATION:
                 case DOCUMENTATION:
                 case USE_CASES:
-                case RISK_MANAGEMENT_SUMMARY_INFORMATION:
                     LOGGER.info("[" + i + "] Getting criteria with bad " + questionableUrlResult.getUrlType().getName()
                             + " website " + questionableUrlResult.getUrl());
                     questionableUrls.addAll(urlLookupDao.getCertificationResultsWithUrl(questionableUrlResult));
+                    break;
+                case RISK_MANAGEMENT_SUMMARY_INFORMATION:
+                    if (!ff4j.check(FeatureList.HTI_5_ERD)) {
+                        LOGGER.info("[" + i + "] Getting criteria with bad " + questionableUrlResult.getUrlType().getName()
+                                + " website " + questionableUrlResult.getUrl());
+                        questionableUrls.addAll(urlLookupDao.getCertificationResultsWithUrl(questionableUrlResult));
+                    }
                     break;
                 default:
                     break;
@@ -352,7 +358,9 @@ public class QuestionableUrlReportGenerator extends QuartzJob {
             brokenUrlSummaryHtml += "<li>" + UrlType.EXPORT_DOCUMENTATION.getName() + ": " + brokenExportDocumentationUrls + "</li>";
             brokenUrlSummaryHtml += "<li>" + UrlType.DOCUMENTATION.getName() + ": " + brokenDocumentationUrlUrls + "</li>";
             brokenUrlSummaryHtml += "<li>" + UrlType.USE_CASES.getName() + ": " + brokenUseCasesUrls + "</li>";
-            brokenUrlSummaryHtml += "<li>" + UrlType.RISK_MANAGEMENT_SUMMARY_INFORMATION.getName() + ": " + brokenRiskManagementSummaryInfoUrls + "</li>";
+            if (!ff4j.check(FeatureList.HTI_5_ERD)) {
+                brokenUrlSummaryHtml += "<li>" + UrlType.RISK_MANAGEMENT_SUMMARY_INFORMATION.getName() + ": " + brokenRiskManagementSummaryInfoUrls + "</li>";
+            }
             if (!ff4j.check(FeatureList.HTI_5_ERD)) {
                 brokenUrlSummaryHtml += "<li>" + UrlType.REAL_WORLD_TESTING_PLANS.getName() + ": " + brokenRwtPlansUrls + "</li>";
             }
