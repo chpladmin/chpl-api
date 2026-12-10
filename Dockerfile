@@ -19,7 +19,7 @@ COPY chpl/chpl-service/src chpl-service/src
 RUN mvn clean package -DskipTests
 
 # Stage 2: Deploy to Tomcat
-FROM tomcat:11.0.29-jdk25
+FROM tomcat:11.0.30-jdk25
 
 # Java4Shell (CVE-2026-114938) mitigation: turn off the vulnerable C2 Base64
 # decode intrinsic. See docker/Dockerfile for why this is JDK_JAVA_OPTIONS
