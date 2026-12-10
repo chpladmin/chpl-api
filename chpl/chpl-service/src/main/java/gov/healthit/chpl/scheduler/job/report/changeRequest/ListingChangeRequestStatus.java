@@ -8,8 +8,5 @@ import lombok.Data;
 @Builder
 public class ListingChangeRequestStatus {
     private Long listingId;
-    private String chplProductNumber;
-    private Long developerId;
-    private String developerName;
     private ChangeRequestStatus changeRequestStatus;
 }

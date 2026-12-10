@@ -23,6 +23,7 @@ import gov.healthit.chpl.domain.IdNamePair;
 import gov.healthit.chpl.exception.EntityRetrievalException;
 import gov.healthit.chpl.realworldtesting.domain.RealWorldTestingReport;
 import gov.healthit.chpl.realworldtesting.manager.RealWorldTestingReportService;
+import gov.healthit.chpl.scheduler.job.report.changeRequest.ListingChangeRequestStatus;
 import lombok.extern.log4j.Log4j2;
 
 @Component
@@ -132,5 +133,12 @@ public class RwtResultsChangeRequestReportSummaryDataCollector {
             .collect(Collectors.toList());
         return changeRequestListingUrlDAO.getCountOfListingsWithNoChangeRequestsBetweenDates(eligibleListingIdsForAcb,
                 ChangeRequestType.RWT_RESULTS_TYPE, reportingPeriodStart, reportingPeriodEnd);
+    }
+
+    private void updateListingsByChangeRequestStatus(RwtResultsChangeRequestSummary report) {
+        report.getListingsWithApprovedRwtResultsChangeRequests().add(ListingChangeRequestStatus.builder()
+                .developer(checkinReportRow.getDeveloper())
+                .changeRequestStatus(checkinReportRow.getMostRecentAttestationChangeRequest().getCurrentStatus())
+                .build());
     }
 }
