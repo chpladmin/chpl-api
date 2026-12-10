@@ -1,9 +1,11 @@
 package gov.healthit.chpl.validation.listing.reviewer;
 
 import org.apache.commons.lang3.StringUtils;
+import org.ff4j.FF4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import gov.healthit.chpl.FeatureList;
 import gov.healthit.chpl.domain.CertificationResult;
 import gov.healthit.chpl.domain.CertifiedProductSearchDetails;
 import gov.healthit.chpl.permissions.ResourcePermissionsFactory;
@@ -14,12 +16,15 @@ import gov.healthit.chpl.util.ValidationUtils;
 @Component("urlReviewer")
 public class UrlReviewer extends PermissionBasedReviewer {
     private ValidationUtils validationUtils;
+    private FF4j ff4j;
 
     @Autowired
     public UrlReviewer(ValidationUtils validationUtils, ErrorMessageUtil msgUtil,
-            ResourcePermissionsFactory resourcePermissionsFactory) {
+            ResourcePermissionsFactory resourcePermissionsFactory,
+            FF4j ff4j) {
         super(msgUtil, resourcePermissionsFactory);
         this.validationUtils = validationUtils;
+        this.ff4j = ff4j;
     }
 
     @Override
@@ -42,7 +47,9 @@ public class UrlReviewer extends PermissionBasedReviewer {
                 addCriteriaErrorIfNotValid(listing, cert, cert.getDocumentationUrl(), "Documentation Url");
                 addCriteriaErrorIfNotValid(listing, cert, cert.getUseCases(), "Use Cases");
                 addCriteriaErrorIfNotValid(listing, cert, cert.getServiceBaseUrlList(), "Service Base URL List");
-                addCriteriaErrorIfNotValid(listing, cert, cert.getRiskManagementSummaryInformation(), "Risk Management Summary Information");
+                if (!ff4j.check(FeatureList.HTI_5_ERD)) {
+                    addCriteriaErrorIfNotValid(listing, cert, cert.getRiskManagementSummaryInformation(), "Risk Management Summary Information");
+                }
             }
         }
     }
