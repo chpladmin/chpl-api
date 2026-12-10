@@ -1,8 +1,9 @@
 package gov.healthit.chpl.validation.listing.reviewer;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.ff4j.FF4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
@@ -35,7 +36,8 @@ public class UrlReviewerTest {
         ResourcePermissionsFactory resourcePermissionsFactory = Mockito.mock(ResourcePermissionsFactory.class);
         Mockito.when(resourcePermissionsFactory.get()).thenReturn(resourcePermissions);
 
-        reviewer = new UrlReviewer(validationUtils, errorMessageUtil, resourcePermissionsFactory);
+        reviewer = new UrlReviewer(validationUtils, errorMessageUtil, resourcePermissionsFactory,
+                Mockito.mock(FF4j.class));
     }
 
     @Test

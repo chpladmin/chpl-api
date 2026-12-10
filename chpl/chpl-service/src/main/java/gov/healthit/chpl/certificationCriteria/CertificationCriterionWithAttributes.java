@@ -1,5 +1,7 @@
 package gov.healthit.chpl.certificationCriteria;
 
+import gov.healthit.chpl.api.deprecatedUsage.DeprecatedResponseField;
+import gov.healthit.chpl.util.DeprecatedDecisionSupportData;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -48,6 +50,9 @@ public class CertificationCriterionWithAttributes extends CertificationCriterion
         private boolean g2Success;
         private boolean optionalStandard;
         private boolean privacySecurityFramework;
+        @Deprecated
+        @DeprecatedResponseField(message = "This field will be removed.", removalDate = "2026-12-28")
+        @DeprecatedDecisionSupportData
         private boolean riskManagementSummaryInformation;
         private boolean sed;
         private boolean serviceBaseUrlList;

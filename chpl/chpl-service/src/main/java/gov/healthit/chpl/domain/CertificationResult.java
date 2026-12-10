@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonProperty.Access;
 
+import gov.healthit.chpl.api.deprecatedUsage.DeprecatedResponseField;
 import gov.healthit.chpl.certificationCriteria.CertificationCriterion;
 import gov.healthit.chpl.codeset.CertificationResultCodeSet;
 import gov.healthit.chpl.codeset.CertificationResultCodeSetComparator;
@@ -36,6 +37,7 @@ import gov.healthit.chpl.teststandard.CertificationResultTestStandard;
 import gov.healthit.chpl.testtool.CertificationResultTestTool;
 import gov.healthit.chpl.testtool.CertificationResultTestToolComparator;
 import gov.healthit.chpl.util.CertificationResultRules;
+import gov.healthit.chpl.util.DeprecatedDecisionSupportData;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -107,6 +109,9 @@ public class CertificationResult implements Serializable {
             + "information. It is a fully qualified URL which is reachable via web browser validation and verification.")
     private String serviceBaseUrlList;
 
+    @Deprecated
+    @DeprecatedResponseField(message = "This field will be removed.", removalDate = "2026-12-28")
+    @DeprecatedDecisionSupportData
     @Schema(description = "The hyperlink to access Risk Management Summary Information. It is a fully qualified URL "
             + "which is reachable via web browser.")
     private String riskManagementSummaryInformation;

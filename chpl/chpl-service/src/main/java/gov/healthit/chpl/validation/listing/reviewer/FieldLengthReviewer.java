@@ -2,11 +2,13 @@ package gov.healthit.chpl.validation.listing.reviewer;
 
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.ff4j.FF4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 
+import gov.healthit.chpl.FeatureList;
 import gov.healthit.chpl.domain.CertificationResult;
 import gov.healthit.chpl.domain.CertifiedProductSearchDetails;
 import gov.healthit.chpl.util.ErrorMessageUtil;
@@ -18,11 +20,14 @@ public class FieldLengthReviewer implements Reviewer {
 
     private ErrorMessageUtil msgUtil;
     private MessageSource messageSource;
+    private FF4j ff4j;
 
     @Autowired
-    public FieldLengthReviewer(ErrorMessageUtil msgUtil, MessageSource messageSource) {
+    public FieldLengthReviewer(ErrorMessageUtil msgUtil, MessageSource messageSource,
+            FF4j ff4j) {
         this.msgUtil = msgUtil;
         this.messageSource = messageSource;
+        this.ff4j = ff4j;
     }
 
     @Override
@@ -113,7 +118,9 @@ public class FieldLengthReviewer implements Reviewer {
                     checkFieldLength(listing, certResult.getDocumentationUrl(), "documentationUrlLink");
                     checkFieldLength(listing, certResult.getUseCases(), "useCasesLink");
                     checkFieldLength(listing, certResult.getServiceBaseUrlList(), "serviceBaseUrlListLink");
-                    checkFieldLength(listing, certResult.getRiskManagementSummaryInformation(), "riskManagementSummaryInformationLink");
+                    if (!ff4j.check(FeatureList.HTI_5_ERD)) {
+                        checkFieldLength(listing, certResult.getRiskManagementSummaryInformation(), "riskManagementSummaryInformationLink");
+                    }
                     checkAdditionalSoftwareFields(listing, certResult);
                     checkTestToolFields(listing, certResult);
                     checkTestDataFields(listing, certResult);
