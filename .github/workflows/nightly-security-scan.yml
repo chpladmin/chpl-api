@@ -1,9 +1,16 @@
-# Nightly Trivy scan of the repository and the published chpl-api images (OCD-5545).
+# Nightly Trivy scan of the repository and the published chpl-api images (OCD-5545), and the
+# automated fixes for repository (Maven) dependency findings that have a same-major fix (OCD-5609).
 #
 # THIS REPOSITORY IS PUBLIC: logs, step summaries and artifacts are readable by anyone.
-# Findings must never reach them. The scan script writes reports to files on the runner and
-# prints counts only; the findings leave the runner solely inside the Teams cards posted by
-# post_cards.sh. Do not add steps that print, summarize or upload scan output.
+# Findings must never reach them. The scripts write reports to files on the runner and print
+# counts only; the findings leave the runner solely inside the Teams cards posted by
+# post_cards.sh and the private Jira ticket created by cve_autofix.sh. PR text, branch names and
+# commit messages never name a CVE or a severity. Do not add steps that print, summarize or upload
+# scan output. The runbook says how these rules are tested.
+#
+# The automated fixes are controlled by one mode: off, dry-run (select, check staging and draft the
+# ticket, creating nothing) or live. A manual run chooses it; scheduled runs use the repository
+# variable CVE_AUTOFIX_MODE and stay off until it is set.
 #
 # Runbook: docs/nightly_security_scan.md in the chpl-documentation repository
 name: Nightly security scan
@@ -13,6 +20,15 @@ on:
     # 08:00 UTC, after the nightly image builds. Scheduled runs only fire on the default branch.
     - cron: '0 8 * * *'
   workflow_dispatch:
+    inputs:
+      autofix_mode:
+        description: 'Automated dependency fixes: dry-run drafts the ticket and creates nothing; live creates the ticket, branch and PR'
+        type: choice
+        options:
+          - dry-run
+          - live
+          - 'off'
+        default: dry-run
 
 concurrency:
   group: nightly-security-scan
@@ -25,11 +41,16 @@ jobs:
     # Only the upstream repository is scanned, never forks.
     if: github.repository == 'chpladmin/chpl-api'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # The scans took well under this. The Maven build and tests of the automated fixes took about
+    # 3 minutes on Linux with a cold cache, so this leaves a wide margin.
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: read
     env:
+      # off, dry-run or live. Manual runs choose it; scheduled runs read the repository variable
+      # CVE_AUTOFIX_MODE and stay off until someone sets it.
+      AUTOFIX_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.autofix_mode || vars.CVE_AUTOFIX_MODE || 'off' }}
       # Fall back to the GitHub registry copy if the primary vulnerability DB mirror throttles.
       TRIVY_DB_REPOSITORY: public.ecr.aws/aquasecurity/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2
       TRIVY_JAVA_DB_REPOSITORY: public.ecr.aws/aquasecurity/trivy-java-db:1,ghcr.io/aquasecurity/trivy-java-db:1
@@ -78,7 +99,64 @@ jobs:
           # Status 3 means a scan failed but cards were still built; anything else is a setup error.
           [ "$status" -eq 0 ] || [ "$status" -eq 3 ]
 
+      # --- Automated dependency fixes (OCD-5609) -------------------------------------------------
+      # Skipped entirely while AUTOFIX_MODE is off. The bot is a GitHub App, so its pushes and PRs
+      # trigger the normal PR workflows; the job's own token stays read-only.
+      - name: Create the bot token
+        id: app-token
+        if: env.AUTOFIX_MODE != 'off'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.CHPL_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.CHPL_BOT_PRIVATE_KEY }}
+          owner: chpladmin
+          repositories: chpl-api
+          permission-contents: write
+          permission-pull-requests: write
+
+      # The scan read the default branch, which is staging; the fix is prepared on a branch off staging
+      # in a second checkout, whose own token is allowed to push. Full history is needed to merge the
+      # fix branch into development afterwards.
+      - name: Check out staging for the automated fixes
+        if: env.AUTOFIX_MODE != 'off'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: staging
+          path: staging
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
+
+      # Never fails the step itself: the digest below must still be posted. The status is checked
+      # by the last step, after the digest. cve_autofix.sh prints step names and counts only.
+      - name: Automated dependency fixes
+        id: autofix
+        if: ${{ !cancelled() && steps.scan.outcome == 'success' && env.AUTOFIX_MODE != 'off' }}
+        env:
+          OUT_DIR: ${{ steps.scan.outputs.out_dir }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+          JIRA_USER: ${{ secrets.JIRA_USER }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          BOT_NAME: chpl-cve-bot
+          BOT_EMAIL: chpl-cve-bot@users.noreply.github.com
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          flags=()
+          case "$AUTOFIX_MODE" in
+            dry-run) flags+=(--dry-run) ;;
+            live) ;;
+            *) echo "unknown automated fix mode" >&2; exit 2 ;;
+          esac
+          status=0
+          .github/scripts/cve_autofix.sh --report "$OUT_DIR/repo.json" --scan-root "$GITHUB_WORKSPACE" \
+            --staging-root "$GITHUB_WORKSPACE/staging" --out-dir "${RUNNER_TEMP}/chpl-autofix" \
+            --run-url "$RUN_URL" --cards-dir "$OUT_DIR/cards" "${flags[@]}" || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
       - name: Post digest to Teams
+        # Also when the automated fix failed, so its card (and its failure) reaches the team; not
+        # when the scan itself failed to run.
+        if: ${{ !cancelled() && steps.scan.outcome == 'success' }}
         env:
           TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
           OUT_DIR: ${{ steps.scan.outputs.out_dir }}
@@ -89,4 +167,12 @@ jobs:
         if: steps.scan.outputs.status != '0'
         run: |
           echo "One or more scans failed; see the Teams digest" >&2
+          exit 1
+
+      # A failure before the Jira ticket exists fails the run. After the ticket exists, a failure
+      # shows up as the cve-automation-failed label on the ticket and in the digest instead.
+      - name: Fail if the automated fix failed
+        if: ${{ !cancelled() && steps.autofix.outputs.status != '' && steps.autofix.outputs.status != '0' }}
+        run: |
+          echo "The automated dependency fix failed before it could create its ticket; see the Teams digest" >&2
           exit 1
