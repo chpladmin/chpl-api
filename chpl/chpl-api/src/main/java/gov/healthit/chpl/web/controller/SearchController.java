@@ -104,9 +104,9 @@ public class SearchController {
             @Parameter(description = "Specifies whether to match listings with SVAP data associated to any criteria or "
                     + "a non-empty SVAP Notice URL.",
                     allowEmptyValue = true, in = ParameterIn.QUERY, name = "hasAnySvap") @RequestParam(value = "hasAnySvap", required = false, defaultValue = "") Boolean hasAnySvap,
-            @Parameter(description = "A comma-separated list of Risk Management Summary Information search options. "
+            @Deprecated @Parameter(description = "A comma-separated list of Risk Management Summary Information search options. "
                     + "Valid options are HAS_RISK_MANAGEMENT_SUMMARY_INFORMATION, NO_RISK_MANAGEMENT_SUMMARY_INFOMRATION",
-                    allowEmptyValue = true, in = ParameterIn.QUERY, name = "riskManagementSummaryInformationOptions") @RequestParam(value = "riskManagementSummaryInformationOptions", required = false, defaultValue = "") String riskManagementSummaryInformationOptionsDelimited,
+                    allowEmptyValue = true, in = ParameterIn.QUERY, deprecated = true, name = "riskManagementSummaryInformationOptions") @RequestParam(value = "riskManagementSummaryInformationOptions", required = false, defaultValue = "") String riskManagementSummaryInformationOptionsDelimited,
             @Parameter(description = "A comma-separated list of Standard IDs to be queried together (ex: \"1,2\" finds listings associated with those Standards).",
             allowEmptyValue = true, in = ParameterIn.QUERY, name = "standardIds") @RequestParam(value = "standardIds", required = false, defaultValue = "") String standardIdsDelimited,
             @Parameter(description = "Either AND or OR. Defaults to OR. "
@@ -216,9 +216,9 @@ public class SearchController {
             @Parameter(description = "Specifies whether to match listings with SVAP data associated to any criteria or "
                     + "a non-empty SVAP Notice URL.",
                     allowEmptyValue = true, in = ParameterIn.QUERY, name = "hasAnySvap") @RequestParam(value = "hasAnySvap", required = false, defaultValue = "") Boolean hasAnySvap,
-            @Parameter(description = "A comma-separated list of Risk Management Summary Information search options. "
+            @Deprecated @Parameter(description = "A comma-separated list of Risk Management Summary Information search options. "
                     + "Valid options are HAS_RISK_MANAGEMENT_SUMMARY_INFORMATION, NO_RISK_MANAGEMENT_SUMMARY_INFOMRATION",
-                    allowEmptyValue = true, in = ParameterIn.QUERY, name = "riskManagementSummaryInformationOptions") @RequestParam(value = "riskManagementSummaryInformationOptions", required = false, defaultValue = "") String riskManagementSummaryInformationOptionsDelimited,
+                    allowEmptyValue = true, deprecated = true, in = ParameterIn.QUERY, name = "riskManagementSummaryInformationOptions") @RequestParam(value = "riskManagementSummaryInformationOptions", required = false, defaultValue = "") String riskManagementSummaryInformationOptionsDelimited,
             @Parameter(description = "A comma-separated list of Standard IDs to be queried together (ex: \"1,2\" finds listings associated with those Standards).",
             allowEmptyValue = true, in = ParameterIn.QUERY, name = "standardIds") @RequestParam(value = "standardIds", required = false, defaultValue = "") String standardIdsDelimited,
             @Parameter(description = "Either AND or OR. Defaults to OR. "

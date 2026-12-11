@@ -577,6 +577,8 @@ public class CertifiedProductController {
         return results;
     }
 
+    @DeprecatedApiResponseFields(friendlyUrl = "/certified_products/{certifiedProductId}/certification_results",
+            httpMethod = "GET", responseClass = CertificationResults.class)
     @Operation(summary = "Get all of the certification results for a specified certified product.",
             description = "Returns all of the certification results in the CHPL related to the specified certified product."
                     + " This includes both attested and unattested criteria and any data associated with each.",
@@ -606,6 +608,8 @@ public class CertifiedProductController {
     @SuppressWarnings({
             "checkstyle:linelength", "checkstyle:parameternumber"
     })
+    @DeprecatedApiResponseFields(friendlyUrl = "/certified_products/{certifiedProductId}/certification_results",
+        httpMethod = "GET", responseClass = CertificationResults.class)
     @Operation(summary = "Get all of the certification results for a specified certified "
             + "product based on a CHPL Product Number.",
             description = "Returns all of the certification results in the CHPL related to the specified certified product.  "
@@ -647,6 +651,8 @@ public class CertifiedProductController {
         return results;
     }
 
+    @DeprecatedApiResponseFields(friendlyUrl = "/certified_products/{certifiedProductId}/certification_results",
+            httpMethod = "GET", responseClass = CertificationResults.class)
     @Operation(summary = "Get all of the certification results for a specified certified product based on a legacy "
             + "CHPL Product Number. This includes both attested and unattested criteria and any associated data for each.",
             description = "Returns all of the certification results in the CHPL related to the specified certified product.  "
