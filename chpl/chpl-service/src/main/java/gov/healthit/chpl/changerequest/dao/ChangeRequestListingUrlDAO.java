@@ -1,6 +1,9 @@
 package gov.healthit.chpl.changerequest.dao;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
@@ -11,6 +14,7 @@ import gov.healthit.chpl.changerequest.entity.ChangeRequestEntity;
 import gov.healthit.chpl.changerequest.entity.ChangeRequestListingUrlEntity;
 import gov.healthit.chpl.dao.impl.BaseDAOImpl;
 import gov.healthit.chpl.exception.EntityRetrievalException;
+import gov.healthit.chpl.scheduler.job.report.changeRequest.ListingChangeRequestStatus;
 
 @Repository
 public class ChangeRequestListingUrlDAO extends BaseDAOImpl {
@@ -29,6 +33,106 @@ public class ChangeRequestListingUrlDAO extends BaseDAOImpl {
 
     public ChangeRequestListingUrl getByChangeRequestId(Long changeRequestId) throws EntityRetrievalException {
         return changeRequestConverter.convert(getEntityByChangeRequestId(changeRequestId));
+    }
+
+    public Long getCountOfListingsWithNoChangeRequestsBetweenDates(List<Long> listingIds, String changeRequestTypeName,
+            LocalDateTime start, LocalDateTime end) {
+        String hql = "SELECT COUNT(listing.id) "
+                + "FROM CertifiedProductEntity listing "
+                + "WHERE listing.id IN (:listingIds) "
+                + "AND NOT EXISTS ("
+                + "    SELECT 1 "
+                + "    FROM ChangeRequestListingUrlEntity crListingUrl "
+                + "    JOIN crListingUrl.changeRequest cr "
+                + "    JOIN cr.changeRequestType crType "
+                + "    WHERE crListingUrl.listingId = listing.id "
+                + "    AND crType.name = :changeRequestTypeName "
+                + "    AND crListingUrl.deleted = false "
+                + "    AND cr.deleted = false "
+                + "    AND cr.creationDate >= :start "
+                + "    AND cr.creationDate <= :end"
+                + ")";
+
+        Long result = entityManager
+                .createQuery(hql, Long.class)
+                .setParameter("listingIds", listingIds)
+                .setParameter("changeRequestTypeName", changeRequestTypeName)
+                .setParameter("start", start)
+                .setParameter("end", end)
+                .getSingleResult();
+
+        return result;
+    }
+
+    public List<ListingChangeRequestStatus> getListingsWithNoChangeRequestsBetweenDates(List<Long> listingIds, String changeRequestTypeName,
+            LocalDateTime start, LocalDateTime end) {
+        String hql = "SELECT listing.id, listing.certificationBodyId "
+                + "FROM CertifiedProductEntity listing "
+                + "WHERE listing.id IN (:listingIds) "
+                + "AND NOT EXISTS ("
+                + "    SELECT 1 "
+                + "    FROM ChangeRequestListingUrlEntity crListingUrl "
+                + "    JOIN crListingUrl.changeRequest cr "
+                + "    JOIN cr.changeRequestType crType "
+                + "    WHERE crListingUrl.listingId = listing.id "
+                + "    AND crType.name = :changeRequestTypeName "
+                + "    AND crListingUrl.deleted = false "
+                + "    AND cr.deleted = false "
+                + "    AND cr.creationDate >= :start "
+                + "    AND cr.creationDate <= :end"
+                + ")";
+
+        List<Object[]> entities = entityManager
+                .createQuery(hql, Object[].class)
+                .setParameter("listingIds", listingIds)
+                .setParameter("changeRequestTypeName", changeRequestTypeName)
+                .setParameter("start", start)
+                .setParameter("end", end)
+                .getResultList();
+
+        return entities.stream()
+                .map(entity -> {
+                    return ListingChangeRequestStatus.builder()
+                        .listingId((Long) entity[0])
+                        .acbIds(Stream.of((Long) entity[1]).toList())
+                        .build();
+                })
+                .collect(Collectors.toList());
+    }
+
+    public List<ListingChangeRequestStatus> getChangeRequestListingsOfTypeBetweenDates(String changeRequestTypeName,
+            LocalDateTime start, LocalDateTime end) {
+        String hql = "SELECT crListingUrl.listingId, cr "
+                + "FROM ChangeRequestListingUrlEntity crListingUrl "
+                + "JOIN FETCH crListingUrl.changeRequest cr "
+                + "JOIN FETCH cr.changeRequestType crType "
+                + "JOIN FETCH cr.statuses crStatuses "
+                + "JOIN FETCH crStatuses.changeRequestStatusType "
+                + "JOIN FETCH crStatuses.certificationBody "
+                + "AND crType.name = :changeRequestTypeName "
+                + "AND crListingUrl.deleted = false "
+                + "AND cr.deleted = false "
+                + "AND crStatuses.deleted = false "
+                + "AND cr.creationDate >= :start "
+                + "AND cr.creationDate <= :end"
+                + ")";
+
+        List<Object[]> entities = entityManager
+                .createQuery(hql, Object[].class)
+                .setParameter("changeRequestTypeName", changeRequestTypeName)
+                .setParameter("start", start)
+                .setParameter("end", end)
+                .getResultList();
+
+        return entities.stream()
+            .map(entity -> {
+                return ListingChangeRequestStatus.builder()
+                    .listingId((Long) entity[0])
+                    .acbIds(((ChangeRequestEntity) entity[1]).getCertificationBodies().stream().map(acb -> acb.getId()).toList())
+                    .changeRequestStatus(((ChangeRequestEntity) entity[1]).getLatestStatus().toDomain())
+                    .build();
+            })
+            .collect(Collectors.toList());
     }
 
     public void update(ChangeRequestListingUrl crListingUpdate) throws EntityRetrievalException {
