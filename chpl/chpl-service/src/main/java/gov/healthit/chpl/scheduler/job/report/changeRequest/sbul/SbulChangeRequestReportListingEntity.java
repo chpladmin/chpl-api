@@ -41,7 +41,6 @@ public class SbulChangeRequestReportListingEntity extends EntityAudit {
     @JoinColumn(name = "sbul_change_request_report_id")
     private SbulChangeRequestReportEntity sbulChangeRequestSummaryReport;
 
-    @OneToOne(optional = true, fetch = FetchType.LAZY)
     @Column(name = "listing_id")
     private Long listingId;
 

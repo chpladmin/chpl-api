@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import gov.healthit.chpl.scheduler.job.report.changeRequest.rwtResults.RwtResultsChangeRequestListingReport;
 import gov.healthit.chpl.scheduler.job.report.changeRequest.rwtResults.RwtResultsChangeRequestReportDAO;
 import gov.healthit.chpl.scheduler.job.report.changeRequest.rwtResults.RwtResultsChangeRequestSummary;
 import lombok.extern.log4j.Log4j2;
@@ -22,13 +23,12 @@ public class RwtResultsReportService {
     }
 
     @Transactional
-    public List<RwtResultsChangeRequestSummary> getRwtResultsReports() {
+    public List<RwtResultsChangeRequestSummary> getRwtResultsChangeRequestReports() {
         return rwtResultsChangeRequestReportDao.getAllReports();
     }
 
-    //TODO
-//    @Transactional
-//    public List<AttestationReportDeveloper> getAttestationReportDevelopers() {
-//        return attestationReportDAO.getAttestationReportDeveloperByAttestationPeriod();
-//    }
+    @Transactional
+    public List<RwtResultsChangeRequestListingReport> getRwtResultsChangeRequestListingReports(Long reportId) {
+        return rwtResultsChangeRequestReportDao.getListingStatusesForReport(reportId);
+    }
 }

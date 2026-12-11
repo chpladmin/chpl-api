@@ -25,6 +25,7 @@ import gov.healthit.chpl.domain.CertificationBody;
 import gov.healthit.chpl.domain.IdNamePair;
 import gov.healthit.chpl.exception.EntityRetrievalException;
 import gov.healthit.chpl.exception.ValidationException;
+import gov.healthit.chpl.scheduler.job.report.changeRequest.ListingChangeRequestStatus;
 import gov.healthit.chpl.search.ListingSearchService;
 import gov.healthit.chpl.search.domain.ListingSearchResult;
 import gov.healthit.chpl.search.domain.SearchRequest;
@@ -70,6 +71,10 @@ public class SbulChangeRequestReportSummaryDataCollector {
                 .submittedDateTimeEnd(DateTimeFormatter.ofPattern(ChangeRequestSearchRequest.TIMESTAMP_SEARCH_FORMAT_PATTERN).format(sbulReportingPeriodEnd))
                 .build(), LOGGER);
 
+        List<ListingChangeRequestStatus> listingsWithChangeRequests = changeRequestListingUrlDAO.getChangeRequestListingsOfTypeBetweenDates(
+                ChangeRequestType.SBUL_TYPE,
+                sbulReportingPeriodStart, sbulReportingPeriodEnd);
+
         return acbs.stream()
                 .map(acb -> SbulChangeRequestSummary.builder()
                     .reportDate(today)
@@ -78,9 +83,13 @@ public class SbulChangeRequestReportSummaryDataCollector {
                     .certificationBody(acb)
                     .applicableListingCount(calculateApplicableListingCount(acb, sbulEligibleListings))
                     .approvedCount(calculateApprovedCount(acb, sbulChangeRequestsDuringPeriod))
+                    .listingsWithApprovedSbulChangeRequests(getListingsWithApprovedChangeRequestStatus(acb, listingsWithChangeRequests))
                     .pendingAcbActionCount(calculatePendingAcbActionCount(acb, sbulChangeRequestsDuringPeriod))
+                    .listingsWithPendingAcbActionSbulChangeRequests(getListingsWithPendingAcbActionChangeRequestStatus(acb, listingsWithChangeRequests))
                     .pendingDeveloperActionCount(calculatePendingDeveloperActionCount(acb, sbulChangeRequestsDuringPeriod))
-                    .noSubmissionInWindowCount(calculateNoSubmissionInWindowCount(acb, sbulEligibleListings, sbulReportingPeriodStart, sbulReportingPeriodEnd))
+                    .listingsWithPendingDeveloperActionSbulChangeRequests(getListingsWithPendingDeveloperActionChangeRequestStatus(acb, listingsWithChangeRequests))
+                    .noSubmissionInWindowCount(calculateNoSubmissionInWindowCount(acb, sbulEligibleListings, sbulReportingPeriodStart, sbulReportingPeriodStart))
+                    .listingsWithNoSbulChangeRequests(getListingsWithNoSubmissionInWindow(acb, sbulEligibleListings, sbulReportingPeriodStart, sbulReportingPeriodStart))
                     .build())
                 .collect(Collectors.toList());
     }
@@ -135,11 +144,25 @@ public class SbulChangeRequestReportSummaryDataCollector {
                 .isPresent();
     }
 
+    private List<ListingChangeRequestStatus> getListingsWithApprovedChangeRequestStatus(CertificationBody acb, List<ListingChangeRequestStatus> listingsWithChangeRequests) {
+        return listingsWithChangeRequests.stream()
+                .filter(lwcr -> lwcr.getAcbIds().contains(acb.getId()))
+                .filter(lwcr -> lwcr.getChangeRequestStatus().getChangeRequestStatusType().getName().equals(ChangeRequestStatusConcept.ACCEPTED.getName()))
+                .collect(Collectors.toList());
+    }
+
     private Long calculatePendingAcbActionCount(CertificationBody acb, List<ChangeRequestSearchResult> sbulChangeRequestsDuringReportingPeriod) {
         return sbulChangeRequestsDuringReportingPeriod.stream()
                 .filter(cr -> containsAcb(acb, cr.getCertificationBodies()))
                 .filter(cr -> cr.getCurrentStatus().getName().equals(ChangeRequestStatusConcept.PENDING_ONC_ACB_ACTION.getName()))
                 .count();
+    }
+
+    private List<ListingChangeRequestStatus> getListingsWithPendingAcbActionChangeRequestStatus(CertificationBody acb, List<ListingChangeRequestStatus> listingsWithChangeRequests) {
+        return listingsWithChangeRequests.stream()
+                .filter(lwcr -> lwcr.getAcbIds().contains(acb.getId()))
+                .filter(lwcr -> lwcr.getChangeRequestStatus().getChangeRequestStatusType().getName().equals(ChangeRequestStatusConcept.PENDING_ONC_ACB_ACTION.getName()))
+                .collect(Collectors.toList());
     }
 
     private Long calculatePendingDeveloperActionCount(CertificationBody acb, List<ChangeRequestSearchResult> sbulChangeRequestsDuringReportingPeriod) {
@@ -149,12 +172,29 @@ public class SbulChangeRequestReportSummaryDataCollector {
                 .count();
     }
 
+    private List<ListingChangeRequestStatus> getListingsWithPendingDeveloperActionChangeRequestStatus(CertificationBody acb, List<ListingChangeRequestStatus> listingsWithChangeRequests) {
+        return listingsWithChangeRequests.stream()
+                .filter(lwcr -> lwcr.getAcbIds().contains(acb.getId()))
+                .filter(lwcr -> lwcr.getChangeRequestStatus().getChangeRequestStatusType().getName().equals(ChangeRequestStatusConcept.PENDING_DEVELOPER_ACTION.getName()))
+                .collect(Collectors.toList());
+    }
+
     private Long calculateNoSubmissionInWindowCount(CertificationBody acb, List<ListingSearchResult> sbulEligibleListings, LocalDateTime reportingPeriodStart, LocalDateTime reportingPeriodEnd) {
         List<Long> eligibleListingIdsForAcb = sbulEligibleListings.stream()
             .filter(listing -> listing.getCertificationBody().getName().equals(acb.getName()))
             .map(listing -> listing.getId())
             .collect(Collectors.toList());
         return changeRequestListingUrlDAO.getCountOfListingsWithNoChangeRequestsBetweenDates(eligibleListingIdsForAcb,
+                ChangeRequestType.SBUL_TYPE, reportingPeriodStart, reportingPeriodEnd);
+    }
+
+    private List<ListingChangeRequestStatus> getListingsWithNoSubmissionInWindow(CertificationBody acb, List<ListingSearchResult> sbulEligibleListings,
+            LocalDateTime reportingPeriodStart, LocalDateTime reportingPeriodEnd) {
+        List<Long> eligibleListingIdsForAcb = sbulEligibleListings.stream()
+                .filter(listing -> listing.getCertificationBody().getName().equals(acb.getName()))
+                .map(listing -> listing.getId())
+            .collect(Collectors.toList());
+        return changeRequestListingUrlDAO.getListingsWithNoChangeRequestsBetweenDates(eligibleListingIdsForAcb,
                 ChangeRequestType.SBUL_TYPE, reportingPeriodStart, reportingPeriodEnd);
     }
 }

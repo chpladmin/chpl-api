@@ -41,7 +41,6 @@ public class RwtResultsChangeRequestReportListingEntity extends EntityAudit {
     @JoinColumn(name = "rwt_results_change_request_report_id")
     private RwtResultsChangeRequestReportEntity rwtResultsChangeRequestSummaryReport;
 
-    @OneToOne(optional = true, fetch = FetchType.LAZY)
     @Column(name = "listing_id")
     private Long listingId;
 

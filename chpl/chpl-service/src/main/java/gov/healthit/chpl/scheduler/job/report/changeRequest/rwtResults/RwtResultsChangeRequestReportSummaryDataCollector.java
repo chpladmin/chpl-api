@@ -62,6 +62,9 @@ public class RwtResultsChangeRequestReportSummaryDataCollector {
                 .submittedDateTimeEnd(DateTimeFormatter.ofPattern(ChangeRequestSearchRequest.TIMESTAMP_SEARCH_FORMAT_PATTERN).format(rwtResultsReportingPeriodEnd))
                 .build(), LOGGER);
 
+        List<ListingChangeRequestStatus> listingsWithChangeRequests = changeRequestListingUrlDAO.getChangeRequestListingsOfTypeBetweenDates(ChangeRequestType.RWT_RESULTS_TYPE,
+                rwtResultsReportingPeriodStart, rwtResultsReportingPeriodEnd);
+
         return acbs.stream()
                 .map(acb -> RwtResultsChangeRequestSummary.builder()
                     .reportDate(today)
@@ -70,9 +73,13 @@ public class RwtResultsChangeRequestReportSummaryDataCollector {
                     .certificationBody(acb)
                     .applicableListingCount(calculateApplicableListingCount(acb, rwtReportsForListingEligibleThisYearOrEarlier))
                     .approvedCount(calculateApprovedCount(acb, rwtResultsChangeRequestsDuringPeriod))
+                    .listingsWithApprovedRwtResultsChangeRequests(getListingsWithApprovedChangeRequestStatus(acb, listingsWithChangeRequests))
                     .pendingAcbActionCount(calculatePendingAcbActionCount(acb, rwtResultsChangeRequestsDuringPeriod))
+                    .listingsWithPendingAcbActionRwtResultsChangeRequests(getListingsWithPendingAcbActionChangeRequestStatus(acb, listingsWithChangeRequests))
                     .pendingDeveloperActionCount(calculatePendingDeveloperActionCount(acb, rwtResultsChangeRequestsDuringPeriod))
+                    .listingsWithPendingDeveloperActionRwtResultsChangeRequests(getListingsWithPendingDeveloperActionChangeRequestStatus(acb, listingsWithChangeRequests))
                     .noSubmissionInWindowCount(calculateNoSubmissionInWindowCount(acb, rwtReportsForListingEligibleThisYearOrEarlier, rwtResultsReportingPeriodStart, rwtResultsReportingPeriodEnd))
+                    .listingsWithNoSubmissionRwtResultsChangeRequests(getListingsWithNoSubmissionInWindow(acb, rwtReportsForListingEligibleThisYearOrEarlier, rwtResultsReportingPeriodStart, rwtResultsReportingPeriodEnd))
                     .build())
                 .collect(Collectors.toList());
     }
@@ -112,6 +119,13 @@ public class RwtResultsChangeRequestReportSummaryDataCollector {
                 .isPresent();
     }
 
+    private List<ListingChangeRequestStatus> getListingsWithApprovedChangeRequestStatus(CertificationBody acb, List<ListingChangeRequestStatus> listingsWithChangeRequests) {
+        return listingsWithChangeRequests.stream()
+                .filter(lwcr -> lwcr.getAcbIds().contains(acb.getId()))
+                .filter(lwcr -> lwcr.getChangeRequestStatus().getChangeRequestStatusType().getName().equals(ChangeRequestStatusConcept.ACCEPTED.getName()))
+                .collect(Collectors.toList());
+    }
+
     private Long calculatePendingAcbActionCount(CertificationBody acb, List<ChangeRequestSearchResult> rwtChangeRequestsDuringReportingPeriod) {
         return rwtChangeRequestsDuringReportingPeriod.stream()
                 .filter(cr -> containsAcb(acb, cr.getCertificationBodies()))
@@ -119,11 +133,25 @@ public class RwtResultsChangeRequestReportSummaryDataCollector {
                 .count();
     }
 
+    private List<ListingChangeRequestStatus> getListingsWithPendingAcbActionChangeRequestStatus(CertificationBody acb, List<ListingChangeRequestStatus> listingsWithChangeRequests) {
+        return listingsWithChangeRequests.stream()
+                .filter(lwcr -> lwcr.getAcbIds().contains(acb.getId()))
+                .filter(lwcr -> lwcr.getChangeRequestStatus().getChangeRequestStatusType().getName().equals(ChangeRequestStatusConcept.PENDING_ONC_ACB_ACTION.getName()))
+                .collect(Collectors.toList());
+    }
+
     private Long calculatePendingDeveloperActionCount(CertificationBody acb, List<ChangeRequestSearchResult> rwtChangeRequestsDuringReportingPeriod) {
         return rwtChangeRequestsDuringReportingPeriod.stream()
                 .filter(cr -> containsAcb(acb, cr.getCertificationBodies()))
                 .filter(cr -> cr.getCurrentStatus().getName().equals(ChangeRequestStatusConcept.PENDING_DEVELOPER_ACTION.getName()))
                 .count();
+    }
+
+    private List<ListingChangeRequestStatus> getListingsWithPendingDeveloperActionChangeRequestStatus(CertificationBody acb, List<ListingChangeRequestStatus> listingsWithChangeRequests) {
+        return listingsWithChangeRequests.stream()
+                .filter(lwcr -> lwcr.getAcbIds().contains(acb.getId()))
+                .filter(lwcr -> lwcr.getChangeRequestStatus().getChangeRequestStatusType().getName().equals(ChangeRequestStatusConcept.PENDING_DEVELOPER_ACTION.getName()))
+                .collect(Collectors.toList());
     }
 
     private Long calculateNoSubmissionInWindowCount(CertificationBody acb, List<RealWorldTestingReport> rwtReportsForListingEligibleThisYearOrEarlier, LocalDateTime reportingPeriodStart, LocalDateTime reportingPeriodEnd) {
@@ -135,10 +163,12 @@ public class RwtResultsChangeRequestReportSummaryDataCollector {
                 ChangeRequestType.RWT_RESULTS_TYPE, reportingPeriodStart, reportingPeriodEnd);
     }
 
-    private void updateListingsByChangeRequestStatus(RwtResultsChangeRequestSummary report) {
-        report.getListingsWithApprovedRwtResultsChangeRequests().add(ListingChangeRequestStatus.builder()
-                .developer(checkinReportRow.getDeveloper())
-                .changeRequestStatus(checkinReportRow.getMostRecentAttestationChangeRequest().getCurrentStatus())
-                .build());
+    private List<ListingChangeRequestStatus> getListingsWithNoSubmissionInWindow(CertificationBody acb, List<RealWorldTestingReport> rwtReportsForListingEligibleThisYearOrEarlier, LocalDateTime reportingPeriodStart, LocalDateTime reportingPeriodEnd) {
+        List<Long> eligibleListingIdsForAcb = rwtReportsForListingEligibleThisYearOrEarlier.stream()
+            .filter(rwtReport -> rwtReport.getAcbName().equals(acb.getName()))
+            .map(rwtReport -> rwtReport.getListingId())
+            .collect(Collectors.toList());
+        return changeRequestListingUrlDAO.getListingsWithNoChangeRequestsBetweenDates(eligibleListingIdsForAcb,
+                ChangeRequestType.RWT_RESULTS_TYPE, reportingPeriodStart, reportingPeriodEnd);
     }
 }
