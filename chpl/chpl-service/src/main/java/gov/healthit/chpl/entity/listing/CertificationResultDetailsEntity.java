@@ -87,6 +87,7 @@ public class CertificationResultDetailsEntity {
     @Column(name = "service_base_url_list")
     private String serviceBaseUrlList;
 
+    @Deprecated
     @Column(name = "risk_management_summary_information")
     private String riskManagementSummaryInformation;
 

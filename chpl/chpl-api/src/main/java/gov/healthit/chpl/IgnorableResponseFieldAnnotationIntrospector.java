@@ -10,6 +10,7 @@ import gov.healthit.chpl.listing.measure.DeprecatedMeasureData;
 import gov.healthit.chpl.realworldtesting.DeprecatedRwtPlansData;
 import gov.healthit.chpl.sed.DeprecatedSedSummaryData;
 import gov.healthit.chpl.sed.DeprecatedSedTestTaskData;
+import gov.healthit.chpl.util.DeprecatedDecisionSupportData;
 import lombok.extern.log4j.Log4j2;
 import tools.jackson.databind.cfg.MapperConfig;
 import tools.jackson.databind.introspect.AnnotatedMember;
@@ -34,6 +35,7 @@ public class IgnorableResponseFieldAnnotationIntrospector extends JacksonAnnotat
             return isDeprecatedAndIgnorable(m)
                     || isSedAndIgnorable(m)
                     || isRwtAndIgnorable(m)
+                    || isDecisionSupportAndIgnorable(m)
                     || isMeasuresAndIgnorable(m);
         }
     }
@@ -55,6 +57,12 @@ public class IgnorableResponseFieldAnnotationIntrospector extends JacksonAnnotat
         boolean isFlagOn = ff4j.check(FeatureList.HTI_5_ERD);
         boolean isRwtPlans = _findAnnotation(m, DeprecatedRwtPlansData.class) != null;
         return isFlagOn && isRwtPlans;
+    }
+
+    private boolean isDecisionSupportAndIgnorable(AnnotatedMember m) {
+        boolean isFlagOn = ff4j.check(FeatureList.HTI_5_ERD);
+        boolean isDecisionSupport = _findAnnotation(m, DeprecatedDecisionSupportData.class) != null;
+        return isFlagOn && isDecisionSupport;
     }
 
     private boolean isMeasuresAndIgnorable(AnnotatedMember m) {
