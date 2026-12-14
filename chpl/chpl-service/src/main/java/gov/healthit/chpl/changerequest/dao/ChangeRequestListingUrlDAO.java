@@ -109,7 +109,7 @@ public class ChangeRequestListingUrlDAO extends BaseDAOImpl {
                 + "JOIN FETCH cr.statuses crStatuses "
                 + "JOIN FETCH crStatuses.changeRequestStatusType "
                 + "JOIN FETCH crStatuses.certificationBody "
-                + "AND crType.name = :changeRequestTypeName "
+                + "WHERE crType.name = :changeRequestTypeName "
                 + "AND crListingUrl.deleted = false "
                 + "AND cr.deleted = false "
                 + "AND crStatuses.deleted = false "
