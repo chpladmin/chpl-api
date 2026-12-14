@@ -2,10 +2,12 @@ package gov.healthit.chpl.upload.listing.validation.reviewer;
 
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
+import org.ff4j.FF4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
+import gov.healthit.chpl.FeatureList;
 import gov.healthit.chpl.domain.CertificationResult;
 import gov.healthit.chpl.domain.CertifiedProductSearchDetails;
 import gov.healthit.chpl.util.CertificationResultRules;
@@ -36,6 +38,7 @@ public class CertificationResultReviewer {
     private CertificationResultRules certResultRules;
     private ValidationUtils validationUtils;
     private ErrorMessageUtil msgUtil;
+    private FF4j ff4j;
 
     @Autowired
     @SuppressWarnings("checkstyle:parameternumber")
@@ -55,7 +58,8 @@ public class CertificationResultReviewer {
             @Qualifier("listingUploadSvapIcsReviewer") SvapIcsReviewer svapIcsReviewer,
             @Qualifier("uploadedListingUnattestedCriteriaWithDataReviewer") UnattestedCriteriaWithDataReviewer unattestedCriteriaWithDataReviewer,
             @Qualifier("sedG32015Reviewer") SedG32015Reviewer sedG3Reviewer,
-            CertificationResultRules certResultRules, ValidationUtils validationUtils, ErrorMessageUtil msgUtil) {
+            CertificationResultRules certResultRules, ValidationUtils validationUtils, ErrorMessageUtil msgUtil,
+            FF4j ff4j) {
         this.unavailableCriteriaReviewer = unavailableCriteriaReviewer;
         this.criteriaReviewer = criteriaReviewer;
         this.privacyAndSecurityFrameworkReviewer = privacyAndSecurityFrameworkReviewer;
@@ -75,6 +79,7 @@ public class CertificationResultReviewer {
         this.certResultRules = certResultRules;
         this.validationUtils = validationUtils;
         this.msgUtil = msgUtil;
+        this.ff4j = ff4j;
     }
 
     public void review(CertifiedProductSearchDetails listing) {
@@ -142,8 +147,10 @@ public class CertificationResultReviewer {
         if (!certResultRules.hasCertOption(certResult.getCriterion().getId(), CertificationResultRules.SERVICE_BASE_URL_LIST)) {
             certResult.setServiceBaseUrlList(null);
         }
-        if (!certResultRules.hasCertOption(certResult.getCriterion().getId(), CertificationResultRules.RISK_MANAGEMENT_SUMMARY_INFORMATION)) {
-            certResult.setRiskManagementSummaryInformation(null);
+        if (!ff4j.check(FeatureList.HTI_5_ERD)) {
+            if (!certResultRules.hasCertOption(certResult.getCriterion().getId(), CertificationResultRules.RISK_MANAGEMENT_SUMMARY_INFORMATION)) {
+                certResult.setRiskManagementSummaryInformation(null);
+            }
         }
     }
 
@@ -154,7 +161,9 @@ public class CertificationResultReviewer {
         reviewExportDocumentation(listing, certResult);
         reviewUseCases(listing, certResult);
         reviewServiceBaseUrlList(listing, certResult);
-        reviewRiskManagementSummaryInformation(listing, certResult);
+        if (!ff4j.check(FeatureList.HTI_5_ERD)) {
+            reviewRiskManagementSummaryInformation(listing, certResult);
+        }
     }
 
     private void reviewAdditionalSoftwareString(CertifiedProductSearchDetails listing, CertificationResult certResult) {

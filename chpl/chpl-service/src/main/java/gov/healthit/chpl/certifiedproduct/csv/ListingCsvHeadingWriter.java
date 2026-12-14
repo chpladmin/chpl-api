@@ -197,7 +197,7 @@ public class ListingCsvHeadingWriter {
                 criterionHeadings.add(HeadingPostHti5.PRIVACY_AND_SECURITY.getHeading());
             }
             if (criterionWithAttributes.getAttributes().isRiskManagementSummaryInformation()) {
-                criterionHeadings.add(HeadingPostHti5.RISK_MANAGEMENT_SUMMARY_INFORMATION.getHeading());
+                criterionHeadings.add(HeadingPreHti5.RISK_MANAGEMENT_SUMMARY_INFORMATION.getHeading());
             }
             if (criterionWithAttributes.getAttributes().isSed()) {
                 criterionHeadings.add(HeadingPostHti5.UCD_PROCESS.getHeading());

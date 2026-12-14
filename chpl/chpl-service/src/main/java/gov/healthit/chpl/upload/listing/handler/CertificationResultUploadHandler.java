@@ -5,9 +5,11 @@ import java.util.List;
 
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.csv.CSVRecord;
+import org.ff4j.FF4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import gov.healthit.chpl.FeatureList;
 import gov.healthit.chpl.codeset.CertificationResultCodeSet;
 import gov.healthit.chpl.codeset.CodeSet;
 import gov.healthit.chpl.domain.CertificationResult;
@@ -20,6 +22,7 @@ import gov.healthit.chpl.standard.CertificationResultStandard;
 import gov.healthit.chpl.standard.Standard;
 import gov.healthit.chpl.svap.domain.CertificationResultSvap;
 import gov.healthit.chpl.upload.listing.HeadingPostHti5;
+import gov.healthit.chpl.upload.listing.HeadingPreHti5;
 import gov.healthit.chpl.upload.listing.ListingUploadHandlerUtil;
 import jakarta.validation.ValidationException;
 
@@ -30,18 +33,21 @@ public class CertificationResultUploadHandler {
     private ConformanceMethodUploadHandler conformanceMethodHandler;
     private TestToolUploadHandler testToolHandler;
     private ListingUploadHandlerUtil uploadUtil;
+    private FF4j ff4j;
 
     @Autowired
     public CertificationResultUploadHandler(CertificationCriterionUploadHandler criterionHandler,
             AdditionalSoftwareUploadHandler additionalSoftwareHandler,
             ConformanceMethodUploadHandler conformanceMethodHandler,
             TestToolUploadHandler testToolHandler,
-            ListingUploadHandlerUtil uploadUtil) {
+            ListingUploadHandlerUtil uploadUtil,
+            FF4j ff4j) {
         this.criterionHandler = criterionHandler;
         this.additionalSoftwareHandler = additionalSoftwareHandler;
         this.conformanceMethodHandler = conformanceMethodHandler;
         this.testToolHandler = testToolHandler;
         this.uploadUtil = uploadUtil;
+        this.ff4j = ff4j;
     }
 
     public CertificationResult parseAsCertificationResult(CSVRecord certHeadingRecord, List<CSVRecord> certResultRecords,
@@ -65,12 +71,14 @@ public class CertificationResultUploadHandler {
                 .documentationUrl(parseDocumentationUrl(certHeadingRecord, certResultRecords))
                 .useCases(parseUseCases(certHeadingRecord, certResultRecords))
                 .serviceBaseUrlList(parseServiceBaseUrlList(certHeadingRecord, certResultRecords))
-                .riskManagementSummaryInformation(parseRiskManagementSummaryInformation(certHeadingRecord, certResultRecords))
                 .apiDocumentation(parseApiDocumentation(certHeadingRecord, certResultRecords))
                 .svaps(parseSvaps(certHeadingRecord, certResultRecords))
                 .standards(parseStandards(certHeadingRecord, certResultRecords))
                 .codeSets(parseCodeSets(certHeadingRecord, certResultRecords))
             .build();
+        if (!ff4j.check(FeatureList.HTI_5_ERD)) {
+            certResult.setRiskManagementSummaryInformation(parseRiskManagementSummaryInformation(certHeadingRecord, certResultRecords));
+        }
         return certResult;
     }
 
@@ -137,7 +145,7 @@ public class CertificationResultUploadHandler {
     }
 
     private String parseRiskManagementSummaryInformation(CSVRecord certHeadingRecord, List<CSVRecord> certResultRecords) {
-        return uploadUtil.parseSingleRowField(HeadingPostHti5.RISK_MANAGEMENT_SUMMARY_INFORMATION, certHeadingRecord, certResultRecords);
+        return uploadUtil.parseSingleRowField(HeadingPreHti5.RISK_MANAGEMENT_SUMMARY_INFORMATION, certHeadingRecord, certResultRecords);
     }
 
     private String parseApiDocumentation(CSVRecord certHeadingRecord, List<CSVRecord> certResultRecords) {

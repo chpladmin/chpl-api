@@ -155,6 +155,7 @@ public class ListingSearchEntity {
     @Column(name = "criteria_with_svap")
     private String criteriaWithSvap;
 
+    @Deprecated
     @Column(name = "criteria_with_risk_management")
     private String criteriaWithRiskManagementSummaryInformation;
 

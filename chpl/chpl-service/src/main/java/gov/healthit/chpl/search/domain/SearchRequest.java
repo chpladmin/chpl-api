@@ -94,9 +94,11 @@ public class SearchRequest implements Serializable {
     private String standardOperatorString;
     private SearchSetOperator standardOperator;
 
+    @Deprecated
     @JsonIgnore
     @Builder.Default
     private Set<String> riskManagementSummaryInformationOptionsStrings = new HashSet<String>();
+    @Deprecated
     @Builder.Default
     private Set<RiskManagementSummaryInformationlSearchOptions> riskManagementSummaryInformationOptions = new HashSet<RiskManagementSummaryInformationlSearchOptions>();
 

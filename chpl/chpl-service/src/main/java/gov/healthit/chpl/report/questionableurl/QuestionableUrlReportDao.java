@@ -73,7 +73,7 @@ public class QuestionableUrlReportDao extends BaseDAOImpl {
                 || report.getUrlType().equals(UrlType.MANDATORY_DISCLOSURE.getName())
                 || (!ff4j.check(FeatureList.HTI_5_ERD) && report.getUrlType().equals(UrlType.REAL_WORLD_TESTING_PLANS.getName()))
                 || report.getUrlType().equals(UrlType.REAL_WORLD_TESTING_RESULTS.getName())
-                || report.getUrlType().equals(UrlType.RISK_MANAGEMENT_SUMMARY_INFORMATION.getName())
+                || (!ff4j.check(FeatureList.HTI_5_ERD) && report.getUrlType().equals(UrlType.RISK_MANAGEMENT_SUMMARY_INFORMATION.getName()))
                 || report.getUrlType().equals(UrlType.SERVICE_BASE_URL_LIST.getName())
                 || report.getUrlType().equals(UrlType.STANDARDS_VERSION_ADVANCEMENT_PROCESS_NOTICE.getName())
                 || report.getUrlType().equals(UrlType.USE_CASES.getName());
