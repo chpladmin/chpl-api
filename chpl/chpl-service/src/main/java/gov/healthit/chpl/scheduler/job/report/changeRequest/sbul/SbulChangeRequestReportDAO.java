@@ -37,15 +37,17 @@ public class SbulChangeRequestReportDAO extends BaseDAOImpl {
                 .toList();
     }
 
-    public List<SbulChangeRequestListingReport> getListingStatusesForReport(Long reportId) {
+    public List<SbulChangeRequestListingReport> getListingStatusesForReport(LocalDate reportingWindowStart, LocalDate reportingWindowEnd) {
         Query query = entityManager.createQuery("SELECT entities "
                 + "FROM SbulChangeRequestReportListingEntity entities "
-                + "JOIN FETCH entities.sbulChangeRequestSummaryReport "
+                + "JOIN FETCH entities.sbulChangeRequestSummaryReport summaryReport "
                 + "JOIN FETCH entities.changeRequestStatus "
                 + "WHERE (NOT entities.deleted = true) "
-                + "AND entities.sbulChangeRequestSummaryReport.id = :reportId",
+                + "AND summaryReport.reportDate >= :reportingWindowStart "
+                + "AND summaryReport.reportDate <= :reportingWindowEnd ",
                 SbulChangeRequestReportListingEntity.class);
-        query.setParameter("reportId", reportId);
+        query.setParameter("reportingWindowStart", reportingWindowStart);
+        query.setParameter("reportingWindowEnd", reportingWindowEnd);
         List<SbulChangeRequestReportListingEntity> entities = query.getResultList();
         List<SbulChangeRequestListingReport> reports = entities.stream()
                 .map(entity -> entity.toDomain())

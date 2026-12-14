@@ -297,6 +297,11 @@ public class RealWorldTestingReportService {
         return LocalDate.parse(mmddyyyy, formatter);
     }
 
+    public LocalDate getCurrentOrMostRecentPastResultsStartDate() {
+        Integer currentRwtEligibilityYear = LocalDate.now().getYear() - 1;
+        return getResultsStartDate(currentRwtEligibilityYear);
+    }
+
     public LocalDate getResultsStartDate(Integer rwtEligYear) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
         String mmdd = env.getProperty("rwtResultsStartDayOfYear");
@@ -309,6 +314,11 @@ public class RealWorldTestingReportService {
         String mmdd = env.getProperty("rwtResultsDueDate");
         String mmddyyyy = mmdd + "/" + String.valueOf(rwtEligYear + 1);
         return LocalDate.parse(mmddyyyy, formatter);
+    }
+
+    public LocalDate getCurrentOrMostRecentResultsDataGatheringStopDate() {
+        Integer currentRwtEligibilityYear = LocalDate.now().getYear() - 1;
+        return getResultsDataGatheringStopDate(currentRwtEligibilityYear);
     }
 
     public LocalDate getResultsDataGatheringStopDate(Integer rwtEligYear) {

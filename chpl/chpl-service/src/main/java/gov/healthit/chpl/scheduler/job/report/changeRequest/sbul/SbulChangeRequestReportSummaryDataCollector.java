@@ -4,7 +4,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -60,8 +59,8 @@ public class SbulChangeRequestReportSummaryDataCollector {
     public List<SbulChangeRequestSummary> collect(List<Long> acbIds) {
         LocalDate today = LocalDate.now();
         List<CertificationBody> acbs = getAcbs(acbIds);
-        LocalDateTime sbulReportingPeriodStart = today.with(TemporalAdjusters.firstDayOfYear()).atStartOfDay();
-        LocalDateTime sbulReportingPeriodEnd = today.with(TemporalAdjusters.lastDayOfYear()).atTime(LocalTime.MAX);
+        LocalDateTime sbulReportingPeriodStart = SbulReportingPeriodUtil.getCurrentOrMostRecentPastReportingWindowStart().atStartOfDay();
+        LocalDateTime sbulReportingPeriodEnd = SbulReportingPeriodUtil.getCurrentOrMostRecentPastReportingWindowEnd().atTime(LocalTime.MAX);
         List<ListingSearchResult> sbulEligibleListings = getSbulEligibleListings(acbs);
 
         List<ChangeRequestSearchResult> sbulChangeRequestsDuringPeriod = changeRequestSearchService.getAllPagesOfSearchResults(ChangeRequestSearchRequest.builder()

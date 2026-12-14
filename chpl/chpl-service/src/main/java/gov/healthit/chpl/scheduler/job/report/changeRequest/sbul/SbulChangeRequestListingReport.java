@@ -13,7 +13,6 @@ import lombok.NoArgsConstructor;
 @Builder
 public class SbulChangeRequestListingReport {
     private Long id;
-    private SbulChangeRequestSummary sbulChangeRequestSummary;
     private ListingSearchResult listing;
     private ChangeRequestStatus changeRequestStatus;
 }

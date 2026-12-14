@@ -3,7 +3,6 @@ package gov.healthit.chpl.web.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -45,15 +44,14 @@ public class ChangeRequestReportDataController {
 
     @Operation(summary = "Retrieves the data used to generate the change requests report for RWT Results.",
             description = "Retrieves the data used to generate the change requests report for RWT Results. "
-                    + "The reportId parameter is the \"id\" from any report returned from the /report-data/change-requests/rwt-results endpoint.",
+                    + "RWT Result listing data is only given for the current or most recent past submission window. ",
             security = {
                     @SecurityRequirement(name = SwaggerSecurityRequirement.API_KEY)
     })
     @LogMethodUsage
-    @RequestMapping(value = "/rwt-results/listings/{reportId}", method = RequestMethod.GET, produces = "application/json; charset=utf-8")
-    public @ResponseBody List<RwtResultsChangeRequestListingReport> getRwtChangeRequestListingReports(
-            @PathVariable("reportId") Long reportId) {
-        return reportDataManager.getRwtResultsReportService().getRwtResultsChangeRequestListingReports(reportId);
+    @RequestMapping(value = "/rwt-results/listings", method = RequestMethod.GET, produces = "application/json; charset=utf-8")
+    public @ResponseBody List<RwtResultsChangeRequestListingReport> getRwtChangeRequestListingReports() {
+        return reportDataManager.getRwtResultsReportService().getRwtResultsChangeRequestListingReports();
     }
 
     @Operation(summary = "Retrieves the data used to generate the change requests report for SBUL updates.",
@@ -69,14 +67,13 @@ public class ChangeRequestReportDataController {
 
     @Operation(summary = "Retrieves the data used to generate the change requests report for SBUL updates.",
             description = "Retrieves the data used to generate the change requests report for SBUL updates. "
-                    + "The reportId parameter is the \"id\" from any report returned from the /report-data/change-requests/sbul endpoint.",
+                    + "SBUL listing data is only given for the current submission window.",
             security = {
                     @SecurityRequirement(name = SwaggerSecurityRequirement.API_KEY)
     })
     @LogMethodUsage
-    @RequestMapping(value = "/sbul/listings/{reportId}", method = RequestMethod.GET, produces = "application/json; charset=utf-8")
-    public @ResponseBody List<SbulChangeRequestListingReport> getSbulChangeRequestListingReports(
-            @PathVariable("reportId") Long reportId) {
-        return reportDataManager.getSbulReportService().getSbulChangeRequestListingReports(reportId);
+    @RequestMapping(value = "/sbul/listings", method = RequestMethod.GET, produces = "application/json; charset=utf-8")
+    public @ResponseBody List<SbulChangeRequestListingReport> getSbulChangeRequestListingReports() {
+        return reportDataManager.getSbulReportService().getSbulChangeRequestListingReports();
     }
 }

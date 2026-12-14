@@ -13,7 +13,6 @@ import lombok.NoArgsConstructor;
 @Builder
 public class RwtResultsChangeRequestListingReport {
     private Long id;
-    private RwtResultsChangeRequestSummary rwtResultsChangeRequestSummary;
     private ListingSearchResult listing;
     private ChangeRequestStatus changeRequestStatus;
 }

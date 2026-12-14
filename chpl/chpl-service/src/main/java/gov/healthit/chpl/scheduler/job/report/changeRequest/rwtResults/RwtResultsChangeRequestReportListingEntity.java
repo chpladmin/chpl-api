@@ -51,7 +51,6 @@ public class RwtResultsChangeRequestReportListingEntity extends EntityAudit {
     public RwtResultsChangeRequestListingReport toDomain() {
         return RwtResultsChangeRequestListingReport.builder()
                 .id(this.id)
-                .rwtResultsChangeRequestSummary(this.rwtResultsChangeRequestSummaryReport.toDomain())
                 .listing(ListingSearchResult.builder()
                         .id(listingId)
                         .build())

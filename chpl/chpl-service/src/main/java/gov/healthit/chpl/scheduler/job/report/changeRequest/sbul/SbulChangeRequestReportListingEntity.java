@@ -51,7 +51,6 @@ public class SbulChangeRequestReportListingEntity extends EntityAudit {
     public SbulChangeRequestListingReport toDomain() {
         return SbulChangeRequestListingReport.builder()
                 .id(this.id)
-                .sbulChangeRequestSummary(this.sbulChangeRequestSummaryReport.toDomain())
                 .listing(ListingSearchResult.builder()
                         .id(listingId)
                         .build())

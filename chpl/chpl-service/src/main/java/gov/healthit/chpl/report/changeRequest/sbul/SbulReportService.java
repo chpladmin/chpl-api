@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import gov.healthit.chpl.scheduler.job.report.changeRequest.sbul.SbulChangeRequestListingReport;
 import gov.healthit.chpl.scheduler.job.report.changeRequest.sbul.SbulChangeRequestReportDAO;
 import gov.healthit.chpl.scheduler.job.report.changeRequest.sbul.SbulChangeRequestSummary;
+import gov.healthit.chpl.scheduler.job.report.changeRequest.sbul.SbulReportingPeriodUtil;
 import lombok.extern.log4j.Log4j2;
 
 @Log4j2
@@ -28,7 +29,8 @@ public class SbulReportService {
     }
 
     @Transactional
-    public List<SbulChangeRequestListingReport> getSbulChangeRequestListingReports(Long reportId) {
-        return sbulChangeRequestReportDao.getListingStatusesForReport(reportId);
+    public List<SbulChangeRequestListingReport> getSbulChangeRequestListingReports() {
+        return sbulChangeRequestReportDao.getListingStatusesForReport(SbulReportingPeriodUtil.getCurrentOrMostRecentPastReportingWindowStart(),
+                SbulReportingPeriodUtil.getCurrentOrMostRecentPastReportingWindowEnd());
     }
 }

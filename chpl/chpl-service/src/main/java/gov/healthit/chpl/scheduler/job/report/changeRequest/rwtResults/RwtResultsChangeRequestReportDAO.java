@@ -36,15 +36,18 @@ public class RwtResultsChangeRequestReportDAO extends BaseDAOImpl {
                 .toList();
     }
 
-    public List<RwtResultsChangeRequestListingReport> getListingStatusesForReport(Long reportId) {
+    public List<RwtResultsChangeRequestListingReport> getListingStatusesForReport(LocalDate reportingWindowStart, LocalDate reportingWindowEnd) {
         Query query = entityManager.createQuery("SELECT entities "
                 + "FROM RwtResultsChangeRequestReportListingEntity entities "
-                + "JOIN FETCH entities.rwtResultsChangeRequestSummaryReport "
+                + "JOIN FETCH entities.rwtResultsChangeRequestSummaryReport summaryReport "
                 + "JOIN FETCH entities.changeRequestStatus "
                 + "WHERE (NOT entities.deleted = true) "
-                + "AND entities.rwtResultsChangeRequestSummaryReport.id = :reportId",
+                + "AND summaryReport.reportDate >= :reportingWindowStart "
+                + "AND summaryReport.reportDate <= :reportingWindowEnd",
                 RwtResultsChangeRequestReportListingEntity.class);
-        query.setParameter("reportId", reportId);
+        query.setParameter("reportingWindowStart", reportingWindowStart);
+        query.setParameter("reportingWindowEnd", reportingWindowEnd);
+
         List<RwtResultsChangeRequestReportListingEntity> entities = query.getResultList();
         List<RwtResultsChangeRequestListingReport> reports = entities.stream()
                 .map(entity -> entity.toDomain())

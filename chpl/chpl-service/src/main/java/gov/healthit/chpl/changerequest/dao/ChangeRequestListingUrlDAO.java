@@ -102,32 +102,32 @@ public class ChangeRequestListingUrlDAO extends BaseDAOImpl {
 
     public List<ListingChangeRequestStatus> getChangeRequestListingsOfTypeBetweenDates(String changeRequestTypeName,
             LocalDateTime start, LocalDateTime end) {
-        String hql = "SELECT crListingUrl.listingId, cr "
+        String hql = "SELECT crListingUrl, cr "
                 + "FROM ChangeRequestListingUrlEntity crListingUrl "
-                + "JOIN FETCH crListingUrl.changeRequest cr "
-                + "JOIN FETCH cr.changeRequestType crType "
-                + "JOIN FETCH cr.statuses crStatuses "
-                + "JOIN FETCH crStatuses.changeRequestStatusType "
-                + "JOIN FETCH crStatuses.certificationBody "
+                + "LEFT JOIN FETCH crListingUrl.changeRequest cr "
+                + "LEFT JOIN FETCH cr.changeRequestType crType "
+                + "LEFT JOIN FETCH cr.certificationBodies crAcbs "
+                + "LEFT JOIN FETCH cr.statuses crStatuses "
+                + "LEFT JOIN FETCH crStatuses.changeRequestStatusType "
                 + "WHERE crType.name = :changeRequestTypeName "
                 + "AND crListingUrl.deleted = false "
                 + "AND cr.deleted = false "
                 + "AND crStatuses.deleted = false "
                 + "AND cr.creationDate >= :start "
-                + "AND cr.creationDate <= :end"
-                + ")";
+                + "AND cr.creationDate <= :end";
 
+        System.out.println("Looking for listing URL change requests of type " + changeRequestTypeName + " between " + start + " and " + end);
         List<Object[]> entities = entityManager
                 .createQuery(hql, Object[].class)
                 .setParameter("changeRequestTypeName", changeRequestTypeName)
                 .setParameter("start", start)
                 .setParameter("end", end)
                 .getResultList();
-
+        System.out.println("Found " + entities.size() + " matching change requests");
         return entities.stream()
             .map(entity -> {
                 return ListingChangeRequestStatus.builder()
-                    .listingId((Long) entity[0])
+                    .listingId(((ChangeRequestListingUrlEntity) entity[0]).getListingId())
                     .acbIds(((ChangeRequestEntity) entity[1]).getCertificationBodies().stream().map(acb -> acb.getId()).toList())
                     .changeRequestStatus(((ChangeRequestEntity) entity[1]).getLatestStatus().toDomain())
                     .build();
