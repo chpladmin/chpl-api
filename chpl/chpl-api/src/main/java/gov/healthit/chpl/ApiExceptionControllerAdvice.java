@@ -322,10 +322,12 @@ public class ApiExceptionControllerAdvice {
                     .warningMessages(validationException.getWarningMessages())
                     .build(), HttpStatus.BAD_REQUEST);
         } else if (e.getCause() != null) {
+            LOGGER.error("Caught runtime exception.", e);
             return new ResponseEntity<ErrorResponse>(
                     new ErrorResponse(e.getCause().getMessage() != null ? e.getCause().getMessage()
                             : "The server encountered an error completing the request."), getStatus(e.getCause()));
         }
+        LOGGER.error("Caught runtime exception.", e);
         return new ResponseEntity<ErrorResponse>(
                 new ErrorResponse(e.getMessage() != null ? e.getMessage()
                         : "The server encountered an error completing the request."),
