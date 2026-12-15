@@ -3,6 +3,7 @@ package gov.healthit.chpl.changerequest.entity;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import org.apache.commons.collections.CollectionUtils;
 import org.hibernate.annotations.SQLRestriction;
 
 import gov.healthit.chpl.entity.CertificationBodyEntity;
@@ -68,4 +69,18 @@ public class ChangeRequestEntity extends EntityAudit {
             inverseJoinColumns = @JoinColumn(name = "certification_body_id"))
     private Set<CertificationBodyEntity> certificationBodies;
 
+    public ChangeRequestStatusEntity getLatestStatus() {
+        if (CollectionUtils.isEmpty(statuses)) {
+            return null;
+        }
+        ChangeRequestStatusEntity newest = null;
+        for (ChangeRequestStatusEntity event : statuses) {
+            if (newest == null) {
+                newest = event;
+            } else if (event.getStatusChangeDate().after(newest.getStatusChangeDate())) {
+                newest = event;
+            }
+        }
+        return newest;
+    }
 }
