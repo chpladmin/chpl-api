@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.ff4j.FF4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
@@ -173,7 +174,7 @@ public class FieldLengthReviewerTest {
             ArgumentMatchers.any(), ArgumentMatchers.any()))
             .thenReturn(String.format(FIELD_TOO_LONG, "20", "Participant Assistive Technology Needs", "placeholder"));
 
-        reviewer = new FieldLengthReviewer(errorMessageUtil, messageSource);
+        reviewer = new FieldLengthReviewer(errorMessageUtil, messageSource, Mockito.mock(FF4j.class));
     }
 
     @Test

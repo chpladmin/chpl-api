@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import gov.healthit.chpl.api.deprecatedUsage.DeprecatedResponseField;
 import gov.healthit.chpl.domain.CertificationResult;
 import gov.healthit.chpl.entity.listing.CertificationResultEntity;
 import gov.healthit.chpl.functionalitytested.CertificationResultFunctionalityTested;
@@ -13,6 +14,7 @@ import gov.healthit.chpl.testdata.CertificationResultTestData;
 import gov.healthit.chpl.testprocedure.CertificationResultTestProcedure;
 import gov.healthit.chpl.teststandard.CertificationResultTestStandard;
 import gov.healthit.chpl.testtool.CertificationResultTestTool;
+import gov.healthit.chpl.util.DeprecatedDecisionSupportData;
 import lombok.Data;
 
 @Data
@@ -33,6 +35,9 @@ public class CertificationResultDTO implements Serializable {
     private String documentationUrl;
     private String useCases;
     private String serviceBaseUrlList;
+    @Deprecated
+    @DeprecatedResponseField(message = "This field will be removed.", removalDate = "2026-12-28")
+    @DeprecatedDecisionSupportData
     private String riskManagementSummaryInformation;
     private String privacySecurityFramework;
     private Date lastModifiedDate;

@@ -63,7 +63,6 @@ public enum HeadingPostHti5 implements Heading {
     UCD_PROCESS("UCD Process Selected"),
     UCD_PROCESS_DETAILS("UCD Process Details"),
     SVAP_REG_TEXT("SVAP Reg Text Citation", "Regulatory Text Citation", "SVAP_REG_TEXT"),
-    RISK_MANAGEMENT_SUMMARY_INFORMATION("Risk Management Summary Information"),
     STANDARD("Standard", "Standards", "standard", "standards"),
     CODE_SET("Code Set", "Code Sets", "Codeset", "CodeSet", "Codesets", "CodeSets", "codeset", "codesets");
 

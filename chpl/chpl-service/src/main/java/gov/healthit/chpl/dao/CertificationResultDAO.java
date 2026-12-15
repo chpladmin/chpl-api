@@ -12,9 +12,11 @@ import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.ff4j.FF4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import gov.healthit.chpl.FeatureList;
 import gov.healthit.chpl.conformanceMethod.domain.CertificationResultConformanceMethod;
 import gov.healthit.chpl.dao.impl.BaseDAOImpl;
 import gov.healthit.chpl.domain.CertificationResult;
@@ -62,13 +64,19 @@ public class CertificationResultDAO extends BaseDAOImpl {
     private TestTaskDAO testTaskDao;
     private TestToolDAO testToolDao;
     private ErrorMessageUtil msgUtil;
+    private FF4j ff4j;
 
     @Autowired
-    public CertificationResultDAO(TestParticipantDAO participantDao, TestTaskDAO testTaskDao, TestToolDAO testToolDao, ErrorMessageUtil msgUtil) {
+    public CertificationResultDAO(TestParticipantDAO participantDao,
+            TestTaskDAO testTaskDao,
+            TestToolDAO testToolDao,
+            ErrorMessageUtil msgUtil,
+            FF4j ff4j) {
         this.participantDao = participantDao;
         this.testTaskDao = testTaskDao;
         this.testToolDao = testToolDao;
         this.msgUtil = msgUtil;
+        this.ff4j = ff4j;
     }
 
     public Long create(Long listingId, CertificationResult certificationResult) throws EntityCreationException {
@@ -87,7 +95,9 @@ public class CertificationResultDAO extends BaseDAOImpl {
             entity.setDocumentationUrl(isCertified ? certificationResult.getDocumentationUrl() : null);
             entity.setUseCases(isCertified ? certificationResult.getUseCases() : null);
             entity.setServiceBaseUrlList(isCertified ? certificationResult.getServiceBaseUrlList() : null);
-            entity.setRiskManagementSummaryInformation(isCertified ? certificationResult.getRiskManagementSummaryInformation() : null);
+            if (!ff4j.check(FeatureList.HTI_5_ERD)) {
+                entity.setRiskManagementSummaryInformation(isCertified ? certificationResult.getRiskManagementSummaryInformation() : null);
+            }
             entity.setPrivacySecurityFramework(isCertified ? certificationResult.getPrivacySecurityFramework() : null);
             create(entity);
         } catch (Exception ex) {
@@ -113,7 +123,9 @@ public class CertificationResultDAO extends BaseDAOImpl {
         entity.setDocumentationUrl(toUpdate.getDocumentationUrl());
         entity.setUseCases(toUpdate.getUseCases());
         entity.setServiceBaseUrlList(toUpdate.getServiceBaseUrlList());
-        entity.setRiskManagementSummaryInformation(toUpdate.getRiskManagementSummaryInformation());
+        if (!ff4j.check(FeatureList.HTI_5_ERD)) {
+            entity.setRiskManagementSummaryInformation(toUpdate.getRiskManagementSummaryInformation());
+        }
         entity.setPrivacySecurityFramework(toUpdate.getPrivacySecurityFramework());
 
         try {

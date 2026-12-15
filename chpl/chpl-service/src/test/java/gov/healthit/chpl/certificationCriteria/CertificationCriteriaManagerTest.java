@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Stream;
 
+import org.ff4j.FF4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -56,7 +57,8 @@ public class CertificationCriteriaManagerTest {
                         .build())
                     .toList());
         ResourcePermissionsFactory resourcePermissionsFactory = Mockito.mock(ResourcePermissionsFactory.class);
-        manager = new CertificationCriteriaManager(certificationCriterionDao, rules, criterionComparator, resourcePermissionsFactory);
+        FF4j ff4j = Mockito.mock(FF4j.class);
+        manager = new CertificationCriteriaManager(certificationCriterionDao, rules, criterionComparator, resourcePermissionsFactory, ff4j);
     }
 
     @Test

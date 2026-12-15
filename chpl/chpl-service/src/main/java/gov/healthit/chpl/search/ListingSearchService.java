@@ -16,9 +16,11 @@ import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.Logger;
+import org.ff4j.FF4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import gov.healthit.chpl.FeatureList;
 import gov.healthit.chpl.compliance.directreview.DirectReviewSearchService;
 import gov.healthit.chpl.domain.CertificationEdition;
 import gov.healthit.chpl.domain.IdNamePair;
@@ -54,16 +56,19 @@ public class ListingSearchService {
     private DirectReviewSearchService drService;
     private DateTimeFormatter dateFormatter;
     private Set<String> activeStatuses = CertificationStatusUtil.getActiveStatusNames().stream().collect(Collectors.toSet());
+    private FF4j ff4j;
 
     @Autowired
     public ListingSearchService(SearchRequestValidator searchRequestValidator,
             ListingSearchManager listingSearchManager,
-            DirectReviewSearchService drService) {
+            DirectReviewSearchService drService,
+            FF4j ff4j) {
         this.searchRequestValidator = searchRequestValidator;
         this.listingSearchManager = listingSearchManager;
         this.searchRequestNormalizer = new SearchRequestNormalizer();
         this.drService = drService;
         dateFormatter = DateTimeFormatter.ofPattern(SearchRequest.CERTIFICATION_DATE_SEARCH_FORMAT);
+        this.ff4j = ff4j;
     }
 
     public ListingSearchResult findListing(Long listingId) throws InvalidArgumentsException {
@@ -492,7 +497,7 @@ public class ListingSearchService {
     private boolean matchesRiskManagementSummaryInformationFilter(ListingSearchResult listing,
             Set<RiskManagementSummaryInformationlSearchOptions> riskManagementSummaryInformationOptions) {
 
-        if (CollectionUtils.isEmpty(riskManagementSummaryInformationOptions)) {
+        if (ff4j.check(FeatureList.HTI_5_ERD) || CollectionUtils.isEmpty(riskManagementSummaryInformationOptions)) {
             return true;
         }
 

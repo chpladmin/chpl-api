@@ -7,11 +7,13 @@ import java.util.stream.Stream;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
+import org.ff4j.FF4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import gov.healthit.chpl.FeatureList;
 import gov.healthit.chpl.caching.CacheNames;
 import gov.healthit.chpl.certificationCriteria.CertificationCriterionWithAttributes.AllowedAttributes;
 import gov.healthit.chpl.dao.CertificationCriterionDAO;
@@ -28,16 +30,19 @@ public class CertificationCriteriaManager {
     private CertificationResultRules rules;
     private CertificationCriterionComparator criterionComparator;
     private ResourcePermissionsFactory resourcePermissionsFactory;
+    private FF4j ff4j;
 
     @Autowired
     public CertificationCriteriaManager(CertificationCriterionDAO certificationCriterionDao,
             CertificationResultRules rules,
             CertificationCriterionComparator criterionComparator,
-            ResourcePermissionsFactory resourcePermissionsFactory) {
+            ResourcePermissionsFactory resourcePermissionsFactory,
+            FF4j ff4j) {
         this.certificationCriterionDao = certificationCriterionDao;
         this.rules = rules;
         this.criterionComparator = criterionComparator;
         this.resourcePermissionsFactory = resourcePermissionsFactory;
+        this.ff4j = ff4j;
     }
 
     @Transactional
@@ -154,7 +159,7 @@ public class CertificationCriteriaManager {
                         .g2Success(rules.hasCertOption(criterion.getId(), CertificationResultRules.G2_SUCCESS))
                         .optionalStandard(rules.hasCertOption(criterion.getId(), CertificationResultRules.OPTIONAL_STANDARD))
                         .privacySecurityFramework(rules.hasCertOption(criterion.getId(), CertificationResultRules.PRIVACY_SECURITY))
-                        .riskManagementSummaryInformation(rules.hasCertOption(criterion.getId(), CertificationResultRules.RISK_MANAGEMENT_SUMMARY_INFORMATION))
+                        .riskManagementSummaryInformation(ff4j.check(FeatureList.HTI_5_ERD) ? false : rules.hasCertOption(criterion.getId(), CertificationResultRules.RISK_MANAGEMENT_SUMMARY_INFORMATION))
                         .sed(rules.hasCertOption(criterion.getId(), CertificationResultRules.SED))
                         .serviceBaseUrlList(rules.hasCertOption(criterion.getId(), CertificationResultRules.SERVICE_BASE_URL_LIST))
                         .standardsTested(rules.hasCertOption(criterion.getId(), CertificationResultRules.STANDARDS_TESTED))

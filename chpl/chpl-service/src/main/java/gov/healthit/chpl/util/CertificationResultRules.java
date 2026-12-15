@@ -5,9 +5,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.ff4j.FF4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import gov.healthit.chpl.FeatureList;
 import gov.healthit.chpl.dao.CertificationCriterionAttributeDAO;
 import gov.healthit.chpl.entity.CertificationCriterionAttributeEntity;
 import lombok.extern.log4j.Log4j2;
@@ -40,10 +42,13 @@ public class CertificationResultRules {
 
     private CertificationCriterionAttributeDAO certificationCriterionAttributeDao;
     private Map<Long, List<CertificationResultOption>> rules = new HashMap<Long, List<CertificationResultOption>>();
+    private FF4j ff4j;
 
     @Autowired
-    public CertificationResultRules(CertificationCriterionAttributeDAO certificationCriterionAttributeDao) {
+    public CertificationResultRules(CertificationCriterionAttributeDAO certificationCriterionAttributeDao,
+            FF4j ff4j) {
         this.certificationCriterionAttributeDao = certificationCriterionAttributeDao;
+        this.ff4j = ff4j;
         setRules();
     }
 
@@ -119,11 +124,19 @@ public class CertificationResultRules {
                     .canHaveOption(attribute.getServiceBaseUrlList())
                     .optionName(SERVICE_BASE_URL_LIST)
                 .build());
-            rules.get(attribute.getCriterion().getId()).add(
-                    CertificationResultOption.builder()
-                        .canHaveOption(attribute.getRiskManagementSummaryInformation())
-                        .optionName(RISK_MANAGEMENT_SUMMARY_INFORMATION)
-                    .build());
+            if (!ff4j.check(FeatureList.HTI_5_ERD)) {
+                rules.get(attribute.getCriterion().getId()).add(
+                        CertificationResultOption.builder()
+                            .canHaveOption(attribute.getRiskManagementSummaryInformation())
+                            .optionName(RISK_MANAGEMENT_SUMMARY_INFORMATION)
+                        .build());
+            } else {
+                rules.get(attribute.getCriterion().getId()).add(
+                        CertificationResultOption.builder()
+                            .canHaveOption(false)
+                            .optionName(RISK_MANAGEMENT_SUMMARY_INFORMATION)
+                        .build());
+            }
             rules.get(attribute.getCriterion().getId()).add(
                 CertificationResultOption.builder()
                     .canHaveOption(attribute.getTestStandard())

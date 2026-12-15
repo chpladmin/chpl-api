@@ -115,6 +115,7 @@ public class UrlStatusDataCollector extends QuartzJob {
         if (ff4j.check(FeatureList.HTI_5_ERD)) {
             exclusions.add(UrlType.FULL_USABILITY_REPORT);
             exclusions.add(UrlType.REAL_WORLD_TESTING_PLANS);
+            exclusions.add(UrlType.RISK_MANAGEMENT_SUMMARY_INFORMATION);
         }
         return exclusions;
     }
