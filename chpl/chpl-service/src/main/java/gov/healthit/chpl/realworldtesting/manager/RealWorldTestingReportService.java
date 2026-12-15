@@ -297,6 +297,10 @@ public class RealWorldTestingReportService {
         return LocalDate.parse(mmddyyyy, formatter);
     }
 
+    public Integer getCurrentRwtResultsEligibilityYear() {
+        return LocalDate.now().getYear() - 1;
+    }
+
     public LocalDate getCurrentOrMostRecentPastResultsStartDate() {
         Integer currentRwtEligibilityYear = LocalDate.now().getYear() - 1;
         return getResultsStartDate(currentRwtEligibilityYear);

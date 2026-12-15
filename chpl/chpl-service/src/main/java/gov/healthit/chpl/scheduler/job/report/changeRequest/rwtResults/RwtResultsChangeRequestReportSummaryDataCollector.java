@@ -48,7 +48,7 @@ public class RwtResultsChangeRequestReportSummaryDataCollector {
     public List<RwtResultsChangeRequestSummary> collect(List<Long> acbIds) {
         LocalDate today = LocalDate.now();
         List<CertificationBody> acbs = getAcbs(acbIds);
-        Integer currentRwtEligibilityYear = LocalDate.now().getYear() - 1;
+        Integer currentRwtEligibilityYear = rwtReportService.getCurrentRwtResultsEligibilityYear();
         LocalDateTime rwtResultsReportingPeriodStart = rwtReportService.getCurrentOrMostRecentPastResultsStartDate().atStartOfDay();
         LocalDateTime rwtResultsReportingPeriodEnd = rwtReportService.getCurrentOrMostRecentResultsDataGatheringStopDate().atTime(LocalTime.MAX);
         List<RealWorldTestingReport> rwtReportsForListingEligibleThisYearOrEarlier = rwtReportService.getRealWorldTestingReports(acbIds, LOGGER).stream()

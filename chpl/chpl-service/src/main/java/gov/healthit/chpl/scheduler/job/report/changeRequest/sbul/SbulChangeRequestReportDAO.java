@@ -40,8 +40,8 @@ public class SbulChangeRequestReportDAO extends BaseDAOImpl {
     public List<SbulChangeRequestListingReport> getListingStatusesForReport(LocalDate reportingWindowStart, LocalDate reportingWindowEnd) {
         Query query = entityManager.createQuery("SELECT entities "
                 + "FROM SbulChangeRequestReportListingEntity entities "
-                + "JOIN FETCH entities.sbulChangeRequestSummaryReport summaryReport "
-                + "JOIN FETCH entities.changeRequestStatus "
+                + "LEFT JOIN FETCH entities.sbulChangeRequestSummaryReport summaryReport "
+                + "LEFT JOIN FETCH entities.changeRequestStatus "
                 + "WHERE (NOT entities.deleted = true) "
                 + "AND summaryReport.reportDate >= :reportingWindowStart "
                 + "AND summaryReport.reportDate <= :reportingWindowEnd ",

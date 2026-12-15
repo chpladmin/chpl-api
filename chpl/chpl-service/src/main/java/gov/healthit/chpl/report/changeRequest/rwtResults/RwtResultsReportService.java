@@ -33,7 +33,8 @@ public class RwtResultsReportService {
 
     @Transactional
     public List<RwtResultsChangeRequestListingReport> getRwtResultsChangeRequestListingReports() {
-        return rwtResultsChangeRequestReportDao.getListingStatusesForReport(rwtReportService.getCurrentOrMostRecentPastResultsStartDate(),
+        return rwtResultsChangeRequestReportDao.getListingStatusesForReport(
+                rwtReportService.getCurrentOrMostRecentPastResultsStartDate(),
                 rwtReportService.getCurrentOrMostRecentResultsDataGatheringStopDate());
     }
 }

@@ -39,8 +39,8 @@ public class RwtResultsChangeRequestReportDAO extends BaseDAOImpl {
     public List<RwtResultsChangeRequestListingReport> getListingStatusesForReport(LocalDate reportingWindowStart, LocalDate reportingWindowEnd) {
         Query query = entityManager.createQuery("SELECT entities "
                 + "FROM RwtResultsChangeRequestReportListingEntity entities "
-                + "JOIN FETCH entities.rwtResultsChangeRequestSummaryReport summaryReport "
-                + "JOIN FETCH entities.changeRequestStatus "
+                + "LEFT JOIN FETCH entities.rwtResultsChangeRequestSummaryReport summaryReport "
+                + "LEFT JOIN FETCH entities.changeRequestStatus "
                 + "WHERE (NOT entities.deleted = true) "
                 + "AND summaryReport.reportDate >= :reportingWindowStart "
                 + "AND summaryReport.reportDate <= :reportingWindowEnd",

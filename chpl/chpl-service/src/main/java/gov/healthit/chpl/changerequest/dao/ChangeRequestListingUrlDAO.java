@@ -116,14 +116,13 @@ public class ChangeRequestListingUrlDAO extends BaseDAOImpl {
                 + "AND cr.creationDate >= :start "
                 + "AND cr.creationDate <= :end";
 
-        System.out.println("Looking for listing URL change requests of type " + changeRequestTypeName + " between " + start + " and " + end);
         List<Object[]> entities = entityManager
                 .createQuery(hql, Object[].class)
                 .setParameter("changeRequestTypeName", changeRequestTypeName)
                 .setParameter("start", start)
                 .setParameter("end", end)
                 .getResultList();
-        System.out.println("Found " + entities.size() + " matching change requests");
+
         return entities.stream()
             .map(entity -> {
                 return ListingChangeRequestStatus.builder()
