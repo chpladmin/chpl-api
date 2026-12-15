@@ -1,12 +1,13 @@
 package gov.healthit.chpl.upload.listing.validation.reviewer;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Collections;
 
+import org.ff4j.FF4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -51,7 +52,8 @@ public class CertificationResultReviewerTest {
                 Mockito.mock(SedG32015Reviewer.class),
                 Mockito.mock(CertificationResultRules.class),
                 new ValidationUtils(Mockito.mock(CertificationCriterionService.class)),
-                msgUtil);
+                msgUtil,
+                Mockito.mock(FF4j.class));
     }
 
     @Test

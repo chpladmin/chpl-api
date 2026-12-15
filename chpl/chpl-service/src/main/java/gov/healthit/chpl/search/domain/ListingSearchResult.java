@@ -18,6 +18,7 @@ import gov.healthit.chpl.domain.CertificationEdition;
 import gov.healthit.chpl.domain.IdNamePair;
 import gov.healthit.chpl.realworldtesting.DeprecatedRwtPlansData;
 import gov.healthit.chpl.util.CertificationStatusUtil;
+import gov.healthit.chpl.util.DeprecatedDecisionSupportData;
 import gov.healthit.chpl.util.LocalDateDeserializer;
 import gov.healthit.chpl.util.LocalDateSerializer;
 import gov.healthit.chpl.util.NullSafeEvaluator;
@@ -80,6 +81,9 @@ public class ListingSearchResult implements Serializable {
     private Set<StatusEventSearchResult> statusEvents;
     private Set<CertificationCriterionSearchResultWithStringField> apiDocumentation;
     private CertificationCriterionSearchResultWithStringField serviceBaseUrlList;
+    @Deprecated
+    @DeprecatedResponseField(message = "This field will be removed.", removalDate = "2026-12-28")
+    @DeprecatedDecisionSupportData
     private CertificationCriterionSearchResultWithStringField riskManagementSummaryInformation;
     private Set<CertificationCriterionSearchResultWithLongFields> svaps;
 

@@ -48,6 +48,7 @@ public final class JSONUtils {
                                 || m.hasAnnotation(ActivityExclude.class)
                                 || isSedAndIgnorable(m)
                                 || isRwtAndIgnorable(m)
+                                || isDecisionSupportAndIgnorable(m)
                                 || isMeasuresAndIgnorable(m);
                     }
 
@@ -62,6 +63,12 @@ public final class JSONUtils {
                         boolean isHti5Erd = ff4j.check(FeatureList.HTI_5_ERD);
                         boolean isRwtPlans = _findAnnotation(m, DeprecatedRwtPlansData.class) != null;
                         return isHti5Erd && isRwtPlans;
+                    }
+
+                    private boolean isDecisionSupportAndIgnorable(AnnotatedMember m) {
+                        boolean isFlagOn = ff4j.check(FeatureList.HTI_5_ERD);
+                        boolean isDecisionSupport = _findAnnotation(m, DeprecatedDecisionSupportData.class) != null;
+                        return isFlagOn && isDecisionSupport;
                     }
 
                     private boolean isMeasuresAndIgnorable(AnnotatedMember m) {

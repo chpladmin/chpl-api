@@ -62,7 +62,8 @@ public class CertificationResultUploadHandlerTest {
                 Mockito.mock(AdditionalSoftwareUploadHandler.class),
                 Mockito.mock(ConformanceMethodUploadHandler.class),
                 Mockito.mock(TestToolUploadHandler.class),
-                handlerUtil);
+                handlerUtil,
+                Mockito.mock(FF4j.class));
     }
 
     @Test
