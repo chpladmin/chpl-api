@@ -252,7 +252,7 @@
                 <job-name>rwtResultsChangeRequestReportCreatorJob</job-name>
                 <job-group>systemJobs</job-group>
                 <misfire-instruction>MISFIRE_INSTRUCTION_DO_NOTHING</misfire-instruction>
-                <cron-expression>0 50 6 * * ?</cron-expression> <!-- At 0615 UTC every day -->
+                <cron-expression>0 50 8 * * ?</cron-expression> <!-- At 0850 UTC every day -->
             </cron>
         </trigger>
         <trigger>
@@ -262,7 +262,7 @@
                 <job-name>sbulChangeRequestReportCreatorJob</job-name>
                 <job-group>systemJobs</job-group>
                 <misfire-instruction>MISFIRE_INSTRUCTION_DO_NOTHING</misfire-instruction>
-                <cron-expression>0 5 6 * * ?</cron-expression> <!-- At 0615 UTC every day -->
+                <cron-expression>0 5 8 * * ?</cron-expression> <!-- At 0805 UTC every day -->
             </cron>
         </trigger>
         <trigger>
