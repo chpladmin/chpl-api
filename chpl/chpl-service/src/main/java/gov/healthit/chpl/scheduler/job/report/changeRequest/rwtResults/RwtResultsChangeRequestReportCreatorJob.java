@@ -48,7 +48,7 @@ public class RwtResultsChangeRequestReportCreatorJob extends QuartzJob {
         SpringBeanAutowiringSupport.processInjectionBasedOnCurrentContext(this);
 
         LOGGER.info("********* Starting RWT Results Change Request Report Creator job. *********");
-        if(!ff4j.check(FeatureList.RWT_CHANGE_REQUEST)) {
+        if (!ff4j.check(FeatureList.RWT_CHANGE_REQUEST)) {
             LOGGER.info("Flag is off, job will do nothing");
         } else {
             securityContextService.setAdminSecurityContext();

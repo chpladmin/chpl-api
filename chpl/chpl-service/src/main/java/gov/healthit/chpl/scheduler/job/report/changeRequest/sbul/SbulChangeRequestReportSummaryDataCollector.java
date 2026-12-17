@@ -42,6 +42,7 @@ public class SbulChangeRequestReportSummaryDataCollector {
     private ChangeRequestSearchService changeRequestSearchService;
     private ListingSearchService listingSearchService;
     private ChangeRequestListingUrlDAO changeRequestListingUrlDAO;
+    private SbulReportingPeriodUtil sbulReportingPeriodUtil;
     private CertificationBodyDAO acbDao;
     private CertificationCriterion g10;
 
@@ -49,11 +50,13 @@ public class SbulChangeRequestReportSummaryDataCollector {
     public SbulChangeRequestReportSummaryDataCollector(ChangeRequestSearchService changeRequestSearchService,
             ListingSearchService listingSearchService,
             ChangeRequestListingUrlDAO changeRequestListingUrlDAO,
+            SbulReportingPeriodUtil sbulReportingPeriodUtil,
             CertificationCriterionService criteriaService,
             CertificationBodyDAO acbDao) {
         this.changeRequestSearchService = changeRequestSearchService;
         this.listingSearchService = listingSearchService;
         this.changeRequestListingUrlDAO = changeRequestListingUrlDAO;
+        this.sbulReportingPeriodUtil = sbulReportingPeriodUtil;
         this.acbDao = acbDao;
         this.g10 = criteriaService.get(Criteria2015.G_10);
     }
@@ -61,8 +64,8 @@ public class SbulChangeRequestReportSummaryDataCollector {
     public List<SbulChangeRequestSummary> collect(List<Long> acbIds) {
         LocalDate today = LocalDate.now();
         List<CertificationBody> acbs = getAcbs(acbIds);
-        LocalDateTime sbulReportingPeriodStart = SbulReportingPeriodUtil.getCurrentOrMostRecentPastReportingWindowStart().atStartOfDay();
-        LocalDateTime sbulReportingPeriodEnd = SbulReportingPeriodUtil.getCurrentOrMostRecentPastReportingWindowEnd().atTime(LocalTime.MAX);
+        LocalDateTime sbulReportingPeriodStart = sbulReportingPeriodUtil.getCurrentOrMostRecentPastReportingWindowStart().atStartOfDay();
+        LocalDateTime sbulReportingPeriodEnd = sbulReportingPeriodUtil.getCurrentOrMostRecentPastReportingWindowEnd().atTime(LocalTime.MAX);
 
         if (!DateUtil.isDateBetweenInclusive(Pair.of(sbulReportingPeriodStart.toLocalDate(), sbulReportingPeriodEnd.toLocalDate()), today)) {
             return List.of();

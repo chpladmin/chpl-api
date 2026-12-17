@@ -17,10 +17,13 @@ import lombok.extern.log4j.Log4j2;
 public class SbulReportService {
 
     private SbulChangeRequestReportDAO sbulChangeRequestReportDao;
+    private SbulReportingPeriodUtil sbulReportingPeriodUtil;
 
     @Autowired
-    public SbulReportService(SbulChangeRequestReportDAO sbulChangeRequestReportDao) {
+    public SbulReportService(SbulChangeRequestReportDAO sbulChangeRequestReportDao,
+            SbulReportingPeriodUtil sbulReportingPeriodUtil) {
         this.sbulChangeRequestReportDao = sbulChangeRequestReportDao;
+        this.sbulReportingPeriodUtil = sbulReportingPeriodUtil;
     }
 
     @Transactional
@@ -30,7 +33,7 @@ public class SbulReportService {
 
     @Transactional
     public List<SbulChangeRequestListingReport> getSbulChangeRequestListingReports() {
-        return sbulChangeRequestReportDao.getListingStatusesForReport(SbulReportingPeriodUtil.getCurrentOrMostRecentPastReportingWindowStart(),
-                SbulReportingPeriodUtil.getCurrentOrMostRecentPastReportingWindowEnd());
+        return sbulChangeRequestReportDao.getListingStatusesForReport(sbulReportingPeriodUtil.getCurrentOrMostRecentPastReportingWindowStart(),
+                sbulReportingPeriodUtil.getCurrentOrMostRecentPastReportingWindowEnd());
     }
 }
