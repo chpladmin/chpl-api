@@ -3,6 +3,7 @@ package gov.healthit.chpl.scheduler.job.report.changeRequest.sbul;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.apache.commons.collections.CollectionUtils;
 import org.ff4j.FF4j;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
@@ -68,8 +69,10 @@ public class SbulChangeRequestReportCreatorJob extends QuartzJob {
                                 .map(CertificationBody::getId)
                                 .toList();
                         List<SbulChangeRequestSummary> reportRows = dataCollector.collect(acbIds);
-                        sbulChangeRequestReportDao.deleteByReportDate(LocalDate.now());
-                        sbulChangeRequestReportDao.save(reportRows);
+                        if (!CollectionUtils.isEmpty(reportRows)) {
+                            sbulChangeRequestReportDao.deleteByReportDate(LocalDate.now());
+                            sbulChangeRequestReportDao.save(reportRows);
+                        }
                         LOGGER.info("Done Collecting report data");
                     } catch (Exception e) {
                         LOGGER.error(e);

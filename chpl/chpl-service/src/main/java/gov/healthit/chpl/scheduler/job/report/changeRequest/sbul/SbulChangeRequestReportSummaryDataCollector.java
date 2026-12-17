@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -32,6 +33,7 @@ import gov.healthit.chpl.search.domain.SearchSetOperator;
 import gov.healthit.chpl.service.CertificationCriterionService;
 import gov.healthit.chpl.service.CertificationCriterionService.Criteria2015;
 import gov.healthit.chpl.util.CertificationStatusUtil;
+import gov.healthit.chpl.util.DateUtil;
 import lombok.extern.log4j.Log4j2;
 
 @Component
@@ -40,6 +42,7 @@ public class SbulChangeRequestReportSummaryDataCollector {
     private ChangeRequestSearchService changeRequestSearchService;
     private ListingSearchService listingSearchService;
     private ChangeRequestListingUrlDAO changeRequestListingUrlDAO;
+    private SbulReportingPeriodUtil sbulReportingPeriodUtil;
     private CertificationBodyDAO acbDao;
     private CertificationCriterion g10;
 
@@ -47,11 +50,13 @@ public class SbulChangeRequestReportSummaryDataCollector {
     public SbulChangeRequestReportSummaryDataCollector(ChangeRequestSearchService changeRequestSearchService,
             ListingSearchService listingSearchService,
             ChangeRequestListingUrlDAO changeRequestListingUrlDAO,
+            SbulReportingPeriodUtil sbulReportingPeriodUtil,
             CertificationCriterionService criteriaService,
             CertificationBodyDAO acbDao) {
         this.changeRequestSearchService = changeRequestSearchService;
         this.listingSearchService = listingSearchService;
         this.changeRequestListingUrlDAO = changeRequestListingUrlDAO;
+        this.sbulReportingPeriodUtil = sbulReportingPeriodUtil;
         this.acbDao = acbDao;
         this.g10 = criteriaService.get(Criteria2015.G_10);
     }
@@ -59,8 +64,13 @@ public class SbulChangeRequestReportSummaryDataCollector {
     public List<SbulChangeRequestSummary> collect(List<Long> acbIds) {
         LocalDate today = LocalDate.now();
         List<CertificationBody> acbs = getAcbs(acbIds);
-        LocalDateTime sbulReportingPeriodStart = SbulReportingPeriodUtil.getCurrentOrMostRecentPastReportingWindowStart().atStartOfDay();
-        LocalDateTime sbulReportingPeriodEnd = SbulReportingPeriodUtil.getCurrentOrMostRecentPastReportingWindowEnd().atTime(LocalTime.MAX);
+        LocalDateTime sbulReportingPeriodStart = sbulReportingPeriodUtil.getCurrentOrMostRecentPastReportingWindowStart().atStartOfDay();
+        LocalDateTime sbulReportingPeriodEnd = sbulReportingPeriodUtil.getCurrentOrMostRecentPastReportingWindowEnd().atTime(LocalTime.MAX);
+
+        if (!DateUtil.isDateBetweenInclusive(Pair.of(sbulReportingPeriodStart.toLocalDate(), sbulReportingPeriodEnd.toLocalDate()), today)) {
+            return List.of();
+        }
+
         List<ListingSearchResult> sbulEligibleListings = getSbulEligibleListings(acbs);
 
         List<ChangeRequestSearchResult> sbulChangeRequestsDuringPeriod = changeRequestSearchService.getAllPagesOfSearchResults(ChangeRequestSearchRequest.builder()
