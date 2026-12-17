@@ -3,6 +3,7 @@ package gov.healthit.chpl.scheduler.job.report.changeRequest.rwtResults;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.apache.commons.collections.CollectionUtils;
 import org.ff4j.FF4j;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
@@ -68,8 +69,10 @@ public class RwtResultsChangeRequestReportCreatorJob extends QuartzJob {
                                 .map(CertificationBody::getId)
                                 .toList();
                         List<RwtResultsChangeRequestSummary> reportRows = dataCollector.collect(acbIds);
-                        rwtResultsChangeRequestReportDao.deleteByReportDate(LocalDate.now());
-                        rwtResultsChangeRequestReportDao.save(reportRows);
+                        if (!CollectionUtils.isEmpty(reportRows)) {
+                            rwtResultsChangeRequestReportDao.deleteByReportDate(LocalDate.now());
+                            rwtResultsChangeRequestReportDao.save(reportRows);
+                        }
                         LOGGER.info("Done Collecting report data");
                     } catch (Exception e) {
                         LOGGER.error(e);

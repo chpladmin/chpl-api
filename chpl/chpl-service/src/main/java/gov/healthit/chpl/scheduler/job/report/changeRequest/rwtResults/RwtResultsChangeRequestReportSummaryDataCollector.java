@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -24,6 +25,7 @@ import gov.healthit.chpl.exception.EntityRetrievalException;
 import gov.healthit.chpl.realworldtesting.domain.RealWorldTestingReport;
 import gov.healthit.chpl.realworldtesting.manager.RealWorldTestingReportService;
 import gov.healthit.chpl.scheduler.job.report.changeRequest.ListingChangeRequestStatus;
+import gov.healthit.chpl.util.DateUtil;
 import lombok.extern.log4j.Log4j2;
 
 @Component
@@ -51,6 +53,10 @@ public class RwtResultsChangeRequestReportSummaryDataCollector {
         Integer currentRwtEligibilityYear = rwtReportService.getCurrentRwtResultsEligibilityYear();
         LocalDateTime rwtResultsReportingPeriodStart = rwtReportService.getCurrentOrMostRecentPastResultsStartDate().atStartOfDay();
         LocalDateTime rwtResultsReportingPeriodEnd = rwtReportService.getCurrentOrMostRecentResultsDataGatheringStopDate().atTime(LocalTime.MAX);
+        if (!DateUtil.isDateBetweenInclusive(Pair.of(rwtResultsReportingPeriodStart.toLocalDate(), rwtResultsReportingPeriodEnd.toLocalDate()), today)) {
+            return List.of();
+        }
+
         List<RealWorldTestingReport> rwtReportsForListingEligibleThisYearOrEarlier = rwtReportService.getRealWorldTestingReports(acbIds, LOGGER).stream()
                 .filter(rwtReport -> rwtReport.getRwtEligibilityYear() != null && rwtReport.getRwtEligibilityYear() <= currentRwtEligibilityYear)
                 .collect(Collectors.toList());

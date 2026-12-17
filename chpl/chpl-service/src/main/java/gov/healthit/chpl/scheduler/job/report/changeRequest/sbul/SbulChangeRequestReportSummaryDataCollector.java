@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -32,6 +33,7 @@ import gov.healthit.chpl.search.domain.SearchSetOperator;
 import gov.healthit.chpl.service.CertificationCriterionService;
 import gov.healthit.chpl.service.CertificationCriterionService.Criteria2015;
 import gov.healthit.chpl.util.CertificationStatusUtil;
+import gov.healthit.chpl.util.DateUtil;
 import lombok.extern.log4j.Log4j2;
 
 @Component
@@ -61,6 +63,11 @@ public class SbulChangeRequestReportSummaryDataCollector {
         List<CertificationBody> acbs = getAcbs(acbIds);
         LocalDateTime sbulReportingPeriodStart = SbulReportingPeriodUtil.getCurrentOrMostRecentPastReportingWindowStart().atStartOfDay();
         LocalDateTime sbulReportingPeriodEnd = SbulReportingPeriodUtil.getCurrentOrMostRecentPastReportingWindowEnd().atTime(LocalTime.MAX);
+
+        if (!DateUtil.isDateBetweenInclusive(Pair.of(sbulReportingPeriodStart.toLocalDate(), sbulReportingPeriodEnd.toLocalDate()), today)) {
+            return List.of();
+        }
+
         List<ListingSearchResult> sbulEligibleListings = getSbulEligibleListings(acbs);
 
         List<ChangeRequestSearchResult> sbulChangeRequestsDuringPeriod = changeRequestSearchService.getAllPagesOfSearchResults(ChangeRequestSearchRequest.builder()
