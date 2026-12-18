@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import gov.healthit.chpl.developer.search.DeveloperSearchResult;
 import gov.healthit.chpl.domain.compliance.DirectReview;
+import gov.healthit.chpl.exception.ValidationException;
 import gov.healthit.chpl.report.attestation.AttestationReportService;
 import gov.healthit.chpl.report.criteriaattribute.CriteriaAttributeReportService;
 import gov.healthit.chpl.report.criteriamigrationreport.CriteriaMigrationReportDenormalized;
@@ -331,12 +332,14 @@ public class ReportDataManager {
     }
 
     @Synchronized("lock")
-    public List<UrlUptimeMonitorEx> getUrlUptimeMonitorsWithinTheLastYear() {
-        return serviceBaseUrlListReportService.getUrlUptimeMonitorsWithinTheLastYear();
+    public List<UrlUptimeMonitorEx> getUrlUptimeMonitors(Integer numDaysAgoMin, Integer numDaysAgoMax)
+        throws ValidationException {
+        return serviceBaseUrlListReportService.getUrlUptimeMonitors(numDaysAgoMin, numDaysAgoMax);
     }
 
     @Synchronized("lock")
-    public List<UrlUptimeMonitorSummary> getUrlUptimeMonitorsSummaries(Integer numDaysAgoMin, Integer numDaysAgoMax) {
+    public List<UrlUptimeMonitorSummary> getUrlUptimeMonitorsSummaries(Integer numDaysAgoMin, Integer numDaysAgoMax)
+        throws ValidationException {
         return serviceBaseUrlListReportService.getUrlUptimeMonitorsSummaries(numDaysAgoMin, numDaysAgoMax);
     }
 

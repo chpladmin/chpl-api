@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import gov.healthit.chpl.domain.IdNamePair;
 import gov.healthit.chpl.exception.EntityRetrievalException;
+import gov.healthit.chpl.exception.ValidationException;
 import gov.healthit.chpl.manager.CertificationBodyManager;
 import gov.healthit.chpl.scheduler.job.urluptime.UrlUptimeMonitor;
 import gov.healthit.chpl.scheduler.job.urluptime.UrlUptimeMonitorDAO;
@@ -22,6 +23,7 @@ import lombok.extern.log4j.Log4j2;
 @Component
 public class ServiceBaseUrlListReportService {
     private static final Double CONVERT_TO_PERCENT = 100.0;
+    private static final Integer MAX_DAYS_TO_GET = 180;
 
     private UrlUptimeMonitorDAO urlUptimeMonitorDAO;
     private UrlUptimeMonitorTestDAO urlUptimeMonitorTestDAO;
@@ -36,9 +38,14 @@ public class ServiceBaseUrlListReportService {
         this.certificationBodyManager = certificationBodyManager;
     }
 
-    public List<UrlUptimeMonitorEx> getUrlUptimeMonitorsWithinTheLastYear() {
-        LocalDateTime minTestCheckTime = LocalDateTime.now().minusYears(1).truncatedTo(ChronoUnit.DAYS);
-        LocalDateTime maxTestCheckTime = LocalDateTime.now().truncatedTo(ChronoUnit.DAYS);
+    public List<UrlUptimeMonitorEx> getUrlUptimeMonitors(Integer numDaysAgoMin, Integer numDaysAgoMax)
+        throws ValidationException {
+        if (numDaysAgoMax - numDaysAgoMin > MAX_DAYS_TO_GET) {
+            throw new ValidationException("The number of days to get SBUL Uptime data for exceeds the maximum of " + MAX_DAYS_TO_GET);
+        }
+
+        LocalDateTime minTestCheckTime = LocalDateTime.now().minusDays(numDaysAgoMax).truncatedTo(ChronoUnit.DAYS);
+        LocalDateTime maxTestCheckTime = LocalDateTime.now().minusDays(numDaysAgoMin).truncatedTo(ChronoUnit.DAYS);
 
         LOGGER.info("Finding URL Uptime Monitor Tests that happened between " + minTestCheckTime + " and " + maxTestCheckTime);
         List<UrlUptimeMonitorTest> testsBetweenDates = urlUptimeMonitorTestDAO.getChplUptimeMonitorTestsBetweenDates(minTestCheckTime, maxTestCheckTime);
@@ -56,7 +63,12 @@ public class ServiceBaseUrlListReportService {
                 .toList();
     }
 
-    public List<UrlUptimeMonitorSummary> getUrlUptimeMonitorsSummaries(Integer numDaysAgoMin, Integer numDaysAgoMax) {
+    public List<UrlUptimeMonitorSummary> getUrlUptimeMonitorsSummaries(Integer numDaysAgoMin, Integer numDaysAgoMax)
+        throws ValidationException {
+        if (numDaysAgoMax - numDaysAgoMin > MAX_DAYS_TO_GET) {
+            throw new ValidationException("The number of days to get SBUL Uptime data for exceeds the maximum of " + MAX_DAYS_TO_GET);
+        }
+
         LocalDateTime minTestCheckTime = LocalDateTime.now().minusDays(numDaysAgoMax).truncatedTo(ChronoUnit.DAYS);
         LocalDateTime maxTestCheckTime = LocalDateTime.now().minusDays(numDaysAgoMin).truncatedTo(ChronoUnit.DAYS);
 
