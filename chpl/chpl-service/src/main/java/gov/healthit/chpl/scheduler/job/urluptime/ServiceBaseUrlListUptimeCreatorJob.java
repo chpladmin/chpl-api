@@ -16,7 +16,7 @@ import lombok.extern.log4j.Log4j2;
 public class ServiceBaseUrlListUptimeCreatorJob extends QuartzJob {
 
     @Autowired
-    private DatadogUrlUptimeSynchonizer datadogChplSynchonizer;
+    private DatadogUrlUptimeSynchonizer datadogChplSynchronizer;
 
     @Value("${datadog.syntheticsTest.readOnly}")
     private Boolean datadogReadOnly;
@@ -34,7 +34,7 @@ public class ServiceBaseUrlListUptimeCreatorJob extends QuartzJob {
         serviceBaseUrlListUptimeCalculator.setLogger(LOGGER);
         if (!datadogReadOnly) {
             try {
-                datadogChplSynchonizer.synchronize();
+                datadogChplSynchronizer.synchronize();
             } catch (Exception e) {
                 LOGGER.error(e);
             }
