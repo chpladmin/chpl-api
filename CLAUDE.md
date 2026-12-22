@@ -46,6 +46,10 @@ This file covers the Java code and its unit tests. Other directories have their 
 
 When you add or change a controller endpoint in `chpl/chpl-api/src/main/java/.../web/`, also check whether the matching `<name>-controller.postman_collection.json` in `e2e/collections/` needs a new or updated request, following the e2e CLAUDE.md.
 
+### Scripts under `.github/` (nightly security scan and automated dependency fixes)
+
+`.github/workflows/nightly-security-scan.yml` and `.github/scripts/` run the nightly Trivy scan and the automated fixes for Maven dependency findings. Their tests are **not** in this repository: they are part of the team's internal process, so they live in the private `chpl-documentation` repository (`scripts/nightly-scan-tests/`, which has a README), as does the runbook (`docs/nightly_security_scan.md`). Run them by hand against a `chpl-api` checkout by setting `CHPL_API_DIR`; no workflow runs them. Do not add Python tests or Python config to this repository, and keep CVE details out of logs, branch names, commit messages and PR text, because this repository is public.
+
 ## Running tests
 
 Run Maven from the `chpl/` directory:

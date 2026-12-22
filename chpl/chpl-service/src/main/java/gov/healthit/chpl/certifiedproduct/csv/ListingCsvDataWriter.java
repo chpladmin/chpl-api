@@ -493,7 +493,9 @@ public class ListingCsvDataWriter {
             currCol = addG2Success(csvDataMatrix, certResult, criterionWithAttributes, currCol);
             currCol = addOptionalStandards(csvDataMatrix, certResult, criterionWithAttributes, currCol);
             currCol = addPrivacySecurityFramework(csvDataMatrix, certResult, criterionWithAttributes, currCol);
-            currCol = addRiskManagementSummaryInformation(csvDataMatrix, certResult, criterionWithAttributes, currCol);
+            if (!ff4j.check(FeatureList.HTI_5_ERD)) {
+                currCol = addRiskManagementSummaryInformation(csvDataMatrix, certResult, criterionWithAttributes, currCol);
+            }
             currCol = addSed(csvDataMatrix, certResult, sed, criterionWithAttributes, currCol);
             currCol = addServiceBaseUrlList(csvDataMatrix, certResult, criterionWithAttributes, currCol);
             currCol = addStandards(csvDataMatrix, certResult, criterionWithAttributes, currCol);

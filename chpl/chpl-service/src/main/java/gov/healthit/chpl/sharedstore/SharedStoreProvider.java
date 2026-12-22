@@ -50,8 +50,12 @@ public abstract class SharedStoreProvider<K, V> {
 
         } else {
             obj = s.get();
-            put(key, obj);
-            LOGGER.info("Retreived from supplier: {} {}", getDomain(), key.toString());
+            if (obj != null) {
+                put(key, obj);
+                LOGGER.info("Retreived from supplier: {} {}", getDomain(), key.toString());
+            } else {
+                LOGGER.info("Supplier value for: {} {} was null and will not go into the shared store.", getDomain(), key.toString());
+            }
         }
         return obj;
     }

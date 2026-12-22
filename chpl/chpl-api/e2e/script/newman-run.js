@@ -430,14 +430,24 @@ const listingPerformanceBaselinesDataTests = {
   },
 };
 
-const listingPerformanceBaselinesNoDataTests = {
+const listingPerformancePutFirstListingTests = {
   ...commonOptions,
   collection: collection_path + '/listing-performance-baselines.postman_collection.json',
-  folder: 'Listing performance tests - PUT uses specific Certified Product IDs',
-  timeoutScript: 65000,
+  folder: 'Listing performance tests - PUT Certified Product ID 10727',
   reporter: {
     junit: {
-      export: reports_path + '/listing-performance-baselines-nodata-tests.xml',
+      export: reports_path + '/listing-performance-baselines-put-10727-tests.xml',
+    },
+  },
+};
+
+const listingPerformancePutSecondListingTests = {
+  ...commonOptions,
+  collection: collection_path + '/listing-performance-baselines.postman_collection.json',
+  folder: 'Listing performance tests - PUT Certified Product ID 11708',
+  reporter: {
+    junit: {
+      export: reports_path + '/listing-performance-baselines-put-11708-tests.xml',
     },
   },
 };
@@ -494,8 +504,9 @@ const jobs = [
   cb => newman.run(reportDataNonConformitiesControllerTests,cb),
   cb => newman.run(reportDataQuestionableActivityControllerTests,cb),
   cb => newman.run(listingPerformanceBaselinesDataTests,cb),
-  cb => newman.run(listingPerformanceBaselinesNoDataTests,cb),
+  cb => newman.run(listingPerformancePutFirstListingTests,cb),
   cb => newman.run(searchTargetedUsersControllerTests,cb),
+  cb => newman.run(listingPerformancePutSecondListingTests,cb),
   ];
 
 const responseCallback = (err) => {

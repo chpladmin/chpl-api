@@ -291,7 +291,7 @@ def build_cards(scans, run_url, max_per_card=MAX_PER_CARD, max_cards=MAX_CARDS,
 
     cards = [_envelope(body)]
     for number, chunk in enumerate(chunks, start=1):
-        cards.append(_envelope([_text(f'**Part {number} of {len(chunks)}**', size='Medium')]
+        cards.append(_envelope([_text(f'**{_md(title)}: Part {number} of {len(chunks)}**', size='Medium')]
                                + [_finding_block(g) for g in chunk]))
     return cards
 
@@ -330,6 +330,8 @@ def main(argv=None):
     parser.add_argument('--manifest', required=True)
     parser.add_argument('--run-url', required=True)
     parser.add_argument('--out-dir', required=True)
+    parser.add_argument('--title', default='Nightly security scan',
+                        help='heading of every card, so the channel shows which project a card is from')
     parser.add_argument('--text', action='store_true',
                         help='also print every finding to stdout (local use only)')
     args = parser.parse_args(argv)
@@ -340,7 +342,7 @@ def main(argv=None):
         return 2
 
     scans = _load_scans(args.manifest)
-    cards = build_cards(scans, args.run_url)
+    cards = build_cards(scans, args.run_url, title=args.title)
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     for index, card in enumerate(cards):
