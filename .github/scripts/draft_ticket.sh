@@ -108,9 +108,10 @@ def table($header; $rows):
           "",
           "The workflow creates a branch named after this ticket off \(code("staging")) with these version updates, runs the build and tests, and opens one pull request to \(code("staging")). If a step fails, this ticket is labelled \(code("cve-automation-failed")) and a comment names the failed step." ]
       | join("\n")),
-    components: [{name: "System-Admin"}]
+    components: [{name: "System-Admin"}],
+    priority: {name: "Moderate"}
   }
-| {fields: {project: {key: "OCD"}, issuetype: {name: "Task"}, summary, description, components, labels}}
+| {fields: {project: {key: "OCD"}, issuetype: {name: "Task"}, summary, description, components, labels, priority}}
 JQ
 
   jq_text --argjson wiki true --arg runUrl "$RUN_URL" --arg date "$SCAN_DATE" "$PAYLOAD_PROGRAM" "$selection_path" \
@@ -120,7 +121,7 @@ JQ
     || { rm -f "$draft_json"; echo "drafting failed" >&2; exit 2; }
 
   jq_text -r --arg description "$markdown_description" '.fields | "# Draft Jira ticket\n\nNothing has been created in Jira. This is what the workflow would create.\n\n"
-                + "- Project: \(.project.key)\n- Type: \(.issuetype.name)\n- Component: \(.components | map(.name) | join(", "))\n"
+                + "- Project: \(.project.key)\n- Type: \(.issuetype.name)\n- Component: \(.components | map(.name) | join(", "))\n- Priority: \(.priority.name)\n"
                 + "- Summary: \(.summary)\n- Labels: \(.labels | join(", "))\n\n"
                 + "## Description\n\n(Shown as markdown for reading. ticket-draft.json holds the same text as Jira wiki markup, which is what is sent.)\n\n\($description)\n"' \
     "$(native_path "$draft_json")" > "$draft_md" || { rm -f "$draft_json" "$draft_md"; echo "drafting failed" >&2; exit 2; }

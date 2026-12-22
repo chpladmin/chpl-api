@@ -22,14 +22,27 @@ from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-SEVERITIES = ('CRITICAL', 'HIGH')
+ALL_SEVERITIES = ('CRITICAL', 'HIGH', 'MEDIUM', 'LOW')  # most severe first
+SEVERITIES = ('CRITICAL', 'HIGH')  # the ones reported; main() sets it from CVE_MIN_SEVERITY
 ENVIRONMENT_ORDER = ('development', 'qa', 'staging', 'production')
 MAX_PER_CARD = 10
 MAX_CARDS = 6
 CARD_BYTE_LIMIT = 27000  # Teams rejects payloads around 28 KB
 FIELD_LIMITS = {'id': 60, 'package': 200, 'version': 80, 'url': 200, 'label': 40}
 DIGEST_PATTERN = re.compile(r'sha256:[0-9a-f]{64}')
-SEVERITY_COLORS = {'CRITICAL': 'Attention', 'HIGH': 'Warning'}
+SEVERITY_COLORS = {'CRITICAL': 'Attention', 'HIGH': 'Warning', 'MEDIUM': 'Accent', 'LOW': 'Default'}
+
+
+def severities_at_or_above(minimum):
+    """The severities from CRITICAL down to the minimum; unset or empty means HIGH."""
+    minimum = (minimum or 'HIGH').strip().upper()
+    if minimum not in ALL_SEVERITIES:
+        raise ValueError('CVE_MIN_SEVERITY must be CRITICAL, HIGH, MEDIUM or LOW')
+    return ALL_SEVERITIES[:ALL_SEVERITIES.index(minimum) + 1]
+
+
+def _severity_label():
+    return '/'.join(SEVERITIES)
 
 
 @dataclass
@@ -89,7 +102,7 @@ def _published(value):
 
 
 def load_findings(scan):
-    """Every CRITICAL/HIGH finding in the scan's report, as reported (not de-duplicated)."""
+    """Every reported finding in the scan's report, as reported (not de-duplicated)."""
     if not scan.report:
         return []
     label = scan_label(scan)
@@ -139,8 +152,8 @@ def group_findings(scans):
                 continue
             if f.label not in group.tags:
                 group.tags.append(f.label)
-            if f.severity == 'CRITICAL':
-                group.severity = 'CRITICAL'
+            if ALL_SEVERITIES.index(f.severity) < ALL_SEVERITIES.index(group.severity):
+                group.severity = f.severity
             if f.fixed and not group.fixed:
                 group.fixed, group.installed = f.fixed, f.installed
             group.published = group.published or f.published
@@ -281,11 +294,11 @@ def build_cards(scans, run_url, max_per_card=MAX_PER_CARD, max_cards=MAX_CARDS,
     if has_errors(scans):
         body.append(_text('One or more scans failed. Results below may be incomplete.', color='Attention'))
     elif total == 0:
-        body.append(_text('No CRITICAL or HIGH findings'))
+        body.append(_text(f'No {" or ".join(SEVERITIES)} findings'))
     if chunks:
-        body.append(_text('Fixable CRITICAL/HIGH findings follow: most severe first, newest CVE first within a severity.', isSubtle=True))
+        body.append(_text(f'Fixable {_severity_label()} findings follow: most severe first, newest CVE first within a severity.', isSubtle=True))
     if not_shown:
-        body.append(_text(f'{not_shown} more not shown (fixable CRITICAL/HIGH beyond the first {shown}). '
+        body.append(_text(f'{not_shown} more not shown (fixable {_severity_label()} beyond the first {shown}). '
                           'For the full list, run .github/scripts/run_scans.sh locally.',
                           color='Warning'))
 
@@ -297,7 +310,7 @@ def build_cards(scans, run_url, max_per_card=MAX_PER_CARD, max_cards=MAX_CARDS,
 
 
 def format_full_list(scans):
-    """Every CRITICAL/HIGH finding as plain text, including those with no fix yet. Local use only."""
+    """Every reported finding as plain text, including those with no fix yet. Local use only."""
     lines = []
     for scan in scans:
         if _failed(scan):
@@ -335,6 +348,13 @@ def main(argv=None):
     parser.add_argument('--text', action='store_true',
                         help='also print every finding to stdout (local use only)')
     args = parser.parse_args(argv)
+
+    global SEVERITIES
+    try:
+        SEVERITIES = severities_at_or_above(os.environ.get('CVE_MIN_SEVERITY'))
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 2
 
     if args.text and os.environ.get('GITHUB_ACTIONS') == 'true':
         # Workflow logs of this public repository are world-readable.

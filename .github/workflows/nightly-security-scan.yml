@@ -12,6 +12,10 @@
 # ticket, creating nothing) or live. A manual run chooses it; scheduled runs use the repository
 # variable CVE_AUTOFIX_MODE and stay off until it is set.
 #
+# One minimum severity (CRITICAL, HIGH, MEDIUM or LOW) governs what the scan reports and what the
+# automated fixes touch. A manual run can choose it; scheduled runs use the repository variable
+# CVE_MIN_SEVERITY, and HIGH when it is not set.
+#
 # Runbook: docs/nightly_security_scan.md in the chpl-documentation repository
 name: Nightly security scan
 
@@ -29,6 +33,16 @@ on:
           - live
           - 'off'
         default: dry-run
+      min_severity:
+        description: 'Lowest CVE severity to report and fix. repository-setting uses the CVE_MIN_SEVERITY repository variable, or HIGH when it is not set'
+        type: choice
+        options:
+          - repository-setting
+          - CRITICAL
+          - HIGH
+          - MEDIUM
+          - LOW
+        default: repository-setting
 
 concurrency:
   group: nightly-security-scan
@@ -51,6 +65,10 @@ jobs:
       # off, dry-run or live. Manual runs choose it; scheduled runs read the repository variable
       # CVE_AUTOFIX_MODE and stay off until someone sets it.
       AUTOFIX_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.autofix_mode || vars.CVE_AUTOFIX_MODE || 'off' }}
+      # The lowest severity the scan reports, the Teams digest lists and the automated fixes act on:
+      # CRITICAL, HIGH, MEDIUM or LOW. A manual run can choose it; otherwise (and always on a
+      # schedule) the repository variable CVE_MIN_SEVERITY applies, and HIGH when it is not set.
+      CVE_MIN_SEVERITY: ${{ github.event_name == 'workflow_dispatch' && inputs.min_severity != 'repository-setting' && inputs.min_severity || vars.CVE_MIN_SEVERITY || 'HIGH' }}
       # Fall back to the GitHub registry copy if the primary vulnerability DB mirror throttles.
       TRIVY_DB_REPOSITORY: public.ecr.aws/aquasecurity/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2
       TRIVY_JAVA_DB_REPOSITORY: public.ecr.aws/aquasecurity/trivy-java-db:1,ghcr.io/aquasecurity/trivy-java-db:1
