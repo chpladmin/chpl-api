@@ -23,6 +23,7 @@ import lombok.extern.log4j.Log4j2;
 @Component
 public class ServiceBaseUrlListReportService {
     private static final Double CONVERT_TO_PERCENT = 100.0;
+    private static final Integer MIN_DAYS_TO_GET = 1;
     private static final Integer MAX_DAYS_TO_GET = 180;
 
     private UrlUptimeMonitorDAO urlUptimeMonitorDAO;
@@ -40,8 +41,9 @@ public class ServiceBaseUrlListReportService {
 
     public List<UrlUptimeMonitorEx> getUrlUptimeMonitors(Integer numDaysAgoMin, Integer numDaysAgoMax)
         throws ValidationException {
-        if (numDaysAgoMax - numDaysAgoMin > MAX_DAYS_TO_GET) {
-            throw new ValidationException("The number of days to get SBUL Uptime data for exceeds the maximum of " + MAX_DAYS_TO_GET);
+        if ((numDaysAgoMax - numDaysAgoMin > MAX_DAYS_TO_GET) || (numDaysAgoMax - numDaysAgoMin < MIN_DAYS_TO_GET)) {
+            throw new ValidationException("SBUL Uptime data for " + (numDaysAgoMax - numDaysAgoMin) + " days was requested and is invalid. "
+                    + "The number of days to get SBUL Uptime data for must be between " + MIN_DAYS_TO_GET + " and " + MAX_DAYS_TO_GET);
         }
 
         LocalDateTime minTestCheckTime = LocalDateTime.now().minusDays(numDaysAgoMax).truncatedTo(ChronoUnit.DAYS);
@@ -65,8 +67,9 @@ public class ServiceBaseUrlListReportService {
 
     public List<UrlUptimeMonitorSummary> getUrlUptimeMonitorsSummaries(Integer numDaysAgoMin, Integer numDaysAgoMax)
         throws ValidationException {
-        if (numDaysAgoMax - numDaysAgoMin > MAX_DAYS_TO_GET) {
-            throw new ValidationException("The number of days to get SBUL Uptime data for exceeds the maximum of " + MAX_DAYS_TO_GET);
+        if ((numDaysAgoMax - numDaysAgoMin > MAX_DAYS_TO_GET) || (numDaysAgoMax - numDaysAgoMin < MIN_DAYS_TO_GET)) {
+            throw new ValidationException("SBUL Uptime data for " + (numDaysAgoMax - numDaysAgoMin) + " days was requested and is invalid. "
+                    + "The number of days to get SBUL Uptime data for must be between " + MIN_DAYS_TO_GET + " and " + MAX_DAYS_TO_GET);
         }
 
         LocalDateTime minTestCheckTime = LocalDateTime.now().minusDays(numDaysAgoMax).truncatedTo(ChronoUnit.DAYS);
