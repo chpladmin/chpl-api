@@ -643,6 +643,32 @@
         </Policies>
     </RollingFile>
 
+    <RollingFile name="rwtResultsChangeRequestReportCreatorJob"
+        fileName="${logDir}/scheduler/rwtResultsChangeRequestReportCreatorJob.log"
+        filePattern="${logDir}/scheduler/history/rwtResultsChangeRequestReportCreatorJob-%d{yyyy-MM-dd}.log"
+        filePermissions="rw-rw-r--">
+        <PatternLayout>
+            <Pattern>%d{ISO8601} %-5p (%t) [%C{1}(%M:%L)] %m%n</Pattern>
+        </PatternLayout>
+        <Policies>
+            <TimeBasedTriggeringPolicy
+                interval="1" modulate="true" />
+        </Policies>
+    </RollingFile>
+
+    <RollingFile name="sbulChangeRequestReportCreatorJob"
+        fileName="${logDir}/scheduler/sbulChangeRequestReportCreatorJob.log"
+        filePattern="${logDir}/scheduler/history/sbulChangeRequestReportCreatorJob-%d{yyyy-MM-dd}.log"
+        filePermissions="rw-rw-r--">
+        <PatternLayout>
+            <Pattern>%d{ISO8601} %-5p (%t) [%C{1}(%M:%L)] %m%n</Pattern>
+        </PatternLayout>
+        <Policies>
+            <TimeBasedTriggeringPolicy
+                interval="1" modulate="true" />
+        </Policies>
+    </RollingFile>
+
     <RollingFile name="messageDevelopersJob"
         fileName="${logDir}/scheduler/messageDevelopersJob.log"
         filePattern="${logDir}/scheduler/history/messageDevelopersJob-%d{yyyy-MM-dd}.log"

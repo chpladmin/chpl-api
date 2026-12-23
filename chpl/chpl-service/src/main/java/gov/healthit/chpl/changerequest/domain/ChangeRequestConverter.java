@@ -1,7 +1,6 @@
 package gov.healthit.chpl.changerequest.domain;
 
 import java.util.List;
-import java.util.Set;
 
 import org.apache.commons.collections.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,7 +69,7 @@ public final class ChangeRequestConverter {
                 .name(entity.getDeveloper().getName())
                 .build())
         .submittedDateTime(DateUtil.toLocalDateTime(entity.getCreationDate().getTime()))
-        .currentStatus(convertSearchResult(getLatestStatus(entity.getStatuses())))
+        .currentStatus(convertSearchResult(entity.getLatestStatus()))
         .certificationBodies(entity.getCertificationBodies().stream()
                 .map(e -> IdNamePair.builder()
                         .id(e.getId())
@@ -111,21 +110,6 @@ public final class ChangeRequestConverter {
         ChangeRequestStatus newest = statuses.get(0);
         for (ChangeRequestStatus event : statuses) {
             if (event.getStatusChangeDateTime().isAfter(newest.getStatusChangeDateTime())) {
-                newest = event;
-            }
-        }
-        return newest;
-    }
-
-    private ChangeRequestStatusEntity getLatestStatus(Set<ChangeRequestStatusEntity> statuses) {
-        if (CollectionUtils.isEmpty(statuses)) {
-            return null;
-        }
-        ChangeRequestStatusEntity newest = null;
-        for (ChangeRequestStatusEntity event : statuses) {
-            if (newest == null) {
-                newest = event;
-            } else if (event.getStatusChangeDate().after(newest.getStatusChangeDate())) {
                 newest = event;
             }
         }
