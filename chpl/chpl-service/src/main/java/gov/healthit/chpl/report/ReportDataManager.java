@@ -8,11 +8,10 @@ import org.springframework.stereotype.Component;
 
 import gov.healthit.chpl.developer.search.DeveloperSearchResult;
 import gov.healthit.chpl.domain.compliance.DirectReview;
+import gov.healthit.chpl.exception.ValidationException;
 import gov.healthit.chpl.report.changeRequest.attestation.AttestationReportService;
 import gov.healthit.chpl.report.changeRequest.rwtResults.RwtResultsReportService;
 import gov.healthit.chpl.report.changeRequest.sbul.SbulReportService;
-import gov.healthit.chpl.exception.ValidationException;
-import gov.healthit.chpl.report.attestation.AttestationReportService;
 import gov.healthit.chpl.report.criteriaattribute.CriteriaAttributeReportService;
 import gov.healthit.chpl.report.criteriamigrationreport.CriteriaMigrationReportDenormalized;
 import gov.healthit.chpl.report.criteriamigrationreport.CriteriaMigrationReportService;
