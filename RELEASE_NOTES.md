@@ -1,5 +1,18 @@
 # Release Notes
 
+## Version 54.7.0
+_22 December 2026_
+
+### Features
+* Deprecate riskManagementSummaryInformation field
+* Update CQM handling wrt removed criteria
+
+### Bug Fixes
+* Handle removed criteria in Updated Criteria Status job/email
+* Do not put 'null' in shared store
+
+---
+
 ## Version 54.6.0
 _7 December 2026_
 
