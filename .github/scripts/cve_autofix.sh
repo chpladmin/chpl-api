@@ -184,6 +184,9 @@ fail_after_ticket() {
   outcome=failed
   failed_step=$1
   echo "failed: $1"
+  case $1 in
+    "create branch"|commit|"push branch"|"merge to development"|"push to development") show_git_output "$OUT/git.log" ;;
+  esac
   local text="The automated dependency update stopped at this step: $1."$'\n'"Run: $RUN_URL"
   [ -z "$pr_url" ] || text+=$'\n'"Pull request: $pr_url"
   jira_add_label "$ticket" cve-automation-failed || echo "could not label the ticket (HTTP $JIRA_STATUS)"
@@ -242,10 +245,10 @@ jq_text --slurpfile changes "$(native_path "$OUT/changes/changes.json")" \
 
 step "create ticket"
 if ! "$HERE/create_ticket.sh" --draft "$OUT/ticket-draft.json" --run-url "$RUN_URL" --out "$OUT/ticket-key.txt"; then
-  # The key file exists when the ticket was created but could not be linked to the run.
+  # The key file exists when the ticket was created but could not be labelled or linked to the run.
   [ -s "$OUT/ticket-key.txt" ] || fail_before_ticket "create ticket"
   ticket=$(tr -d '\r\n' < "$OUT/ticket-key.txt")
-  fail_after_ticket "link ticket to run"
+  fail_after_ticket "label and link ticket"
 fi
 ticket=$(tr -d '\r\n' < "$OUT/ticket-key.txt")
 
@@ -253,7 +256,9 @@ ticket=$(tr -d '\r\n' < "$OUT/ticket-key.txt")
 step "create branch"
 git_bot checkout -q -b "$ticket" >> "$OUT/git.log" 2>&1 || fail_after_ticket "create branch"
 branch_created=1
-sed -i "s/OCD-nnnn/$ticket/g" "$OUT/changes/commit-message.txt" "$OUT/changes/pr-body.md"
+# The texts are written before the ticket exists, with OCD-nnnn as a placeholder; this puts the real key in the
+# commit message, the PR title and the PR body so the PR links back to Jira.
+sed -i "s/OCD-nnnn/$ticket/g" "$OUT/changes/commit-message.txt" "$OUT/changes/pr-title.txt" "$OUT/changes/pr-body.md"
 
 step "commit"
 { git_bot add -u && git_bot commit -q -F "$OUT/changes/commit-message.txt"; } >> "$OUT/git.log" 2>&1 \
@@ -279,6 +284,14 @@ pr_url=$(tail -n 1 <<< "$pr_url" | tr -d '\r')
 [ "$build_ok" = 1 ] || fail_after_ticket "build and tests"
 
 step "merge to development"
+# The build and tests can leave tracked files modified after the commit (chpl-website's yarn.lock was
+# one), and git will not switch branches over them. The branch is committed and pushed, so those
+# changes are dropped. Only the file names and line counts are printed, never the changes.
+if [ -n "$(git_bot status --porcelain --untracked-files=no 2>> "$OUT/git.log")" ]; then
+  echo "dropping changes the build left in tracked files:"
+  git_bot diff --stat 2>> "$OUT/git.log" | tr -d '\r' | cut -c1-120 | sed 's/^/  /'
+  git_bot checkout -q -- . >> "$OUT/git.log" 2>&1 || fail_after_ticket "merge to development"
+fi
 { git_bot fetch -q "$REMOTE" "$DEV_BRANCH" && git_bot checkout -q -B "$DEV_BRANCH" "$REMOTE/$DEV_BRANCH"; } \
   >> "$OUT/git.log" 2>&1 || fail_after_ticket "merge to development"
 if ! git_bot merge -q --no-edit "$ticket" >> "$OUT/git.log" 2>&1; then

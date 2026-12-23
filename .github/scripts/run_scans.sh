@@ -19,6 +19,7 @@
 #   IGNORE_FILE    Trivy ignore file (default: .trivyignore.yaml in the repository root)
 #   RUN_URL        link shown on the summary card (default: the GitHub run, or a placeholder)
 #   SHOW_FINDINGS  1 to also print every finding (local use only; refused in GitHub Actions)
+#   CVE_MIN_SEVERITY  the lowest severity to report: CRITICAL, HIGH (default), MEDIUM or LOW
 #
 # Exit status: 0 all scans completed, 3 at least one scan failed (cards are still written),
 # 2 bad setup. Having findings is not a failure.
@@ -34,6 +35,9 @@ SCAN_IMAGES=${SCAN_IMAGES:-1}
 TRIVY_BIN=${TRIVY_BIN:-trivy}
 IGNORE_FILE=${IGNORE_FILE:-$REPO_ROOT/.trivyignore.yaml}
 SHOW_FINDINGS=${SHOW_FINDINGS:-0}
+. "$HERE/lib_severity.sh"
+SEVERITIES=$(severities_at_or_above "${CVE_MIN_SEVERITY:-}") \
+  || { echo "CVE_MIN_SEVERITY must be CRITICAL, HIGH, MEDIUM or LOW" >&2; exit 2; }
 if [ -n "${GITHUB_SERVER_URL:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ] && [ -n "${GITHUB_RUN_ID:-}" ]; then
   RUN_URL=${RUN_URL:-$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID}
 else
@@ -59,7 +63,7 @@ fi
 native_path() { if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
 
 # The Trivy settings shared by every scan. Findings never reach stdout: --quiet, JSON to a file.
-common_args=(--severity CRITICAL,HIGH --quiet --format json --exit-code 0)
+common_args=(--severity "$SEVERITIES" --quiet --format json --exit-code 0)
 [ -f "$IGNORE_FILE" ] && common_args+=(--ignorefile "$(native_path "$IGNORE_FILE")")
 
 mkdir -p "$OUT_DIR" || exit 2

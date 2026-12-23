@@ -18,7 +18,8 @@
 #                     poms are not searched. The workflow checks staging out a second time inside the
 #                     checkout that was scanned; those poms are the same files and must not count twice.
 #
-# A finding is a candidate for an automatic fix when it is CRITICAL or HIGH, comes from a Maven
+# A finding is a candidate for an automatic fix when its severity is at or above CVE_MIN_SEVERITY
+# (CRITICAL, HIGH by default; see lib_severity.sh), comes from a Maven
 # (pom) result and has a fixed version that
 #   - has the same major version as the installed one,
 #   - is newer than the installed one (reports list fixes on older branches too), and
@@ -35,6 +36,9 @@
 set -u
 # A failing jq must fail the pipeline through jq_text's tr, or the || handlers below never run.
 set -o pipefail
+
+HERE=$(cd "$(dirname "$0")" && pwd)
+. "$HERE/lib_severity.sh"
 
 usage() {
   echo "usage: select_fixes.sh --report FILE --repo-root DIR --out FILE [--blocked-labels FILE] [--skip-dir DIR]..." >&2
@@ -61,6 +65,8 @@ done
 [ -d "$REPO_ROOT" ] || { echo "repo root not found" >&2; exit 2; }
 [ -z "$BLOCKED_FILE" ] || [ -f "$BLOCKED_FILE" ] || { echo "blocked labels file not found" >&2; exit 2; }
 command -v jq >/dev/null 2>&1 || { echo "missing required tool: jq" >&2; exit 2; }
+SEVERITIES=$(severities_at_or_above "${CVE_MIN_SEVERITY:-}") \
+  || { echo "CVE_MIN_SEVERITY must be CRITICAL, HIGH, MEDIUM or LOW" >&2; exit 2; }
 
 REPO_ROOT=${REPO_ROOT%/}
 
@@ -119,6 +125,7 @@ def qualifier: [scan("[A-Za-z]+")];
 def clean: gsub("[^A-Za-z0-9._-]"; "_");
 def bumpLabel($package; $target): "cve-auto-" + ($package | sub(":"; "_") | clean) + "-" + ($target | clean);
 def highest: sort_by(parts) | last;
+def rank: {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}[.];
 
 # What can be done about one finding?
 def classify:
@@ -156,7 +163,7 @@ def records:
         | {package: $first.package,
            installed: $first.installed,
            target: $target,
-           severity: (if any($g[]; .severity == "CRITICAL") then "CRITICAL" else "HIGH" end),
+           severity: ($g | map(.severity) | sort_by(rank) | first),
            cves: ($g | map({id, severity, url, title}) | sort_by(.id)),
            fixed_versions: ($g | map(.fixed_versions // []) | add | unique),
            label: (if $target != null then bumpLabel($first.package; $target) else null end),
@@ -167,7 +174,7 @@ def records:
 [ .Results[]?
   | select(.Class == "lang-pkgs" and .Type == "pom")
   | (.Vulnerabilities // [])[]
-  | select(.Severity == "CRITICAL" or .Severity == "HIGH")
+  | select(.Severity | IN($severities[]))
   | {package: .PkgName, installed: .InstalledVersion, fixed: (.FixedVersion // ""),
      id: .VulnerabilityID, severity: .Severity, url: (.PrimaryURL // ""), title: (.Title // "")} ]
 | unique_by([.package, .installed, .id])
@@ -182,7 +189,9 @@ def records:
 JQ
 
 mkdir -p "$(dirname "$OUT")" || exit 2
-jq_text --argjson declared "$declared_json" --argjson blocked "$blocked_json" "$PROGRAM" \
+severities_json=$(jq_text -Rn --arg list "$SEVERITIES" '$list | split(",")') || exit 2
+jq_text --argjson declared "$declared_json" --argjson blocked "$blocked_json" \
+  --argjson severities "$severities_json" "$PROGRAM" \
   "$(native_path "$REPORT")" > "$OUT" || { rm -f "$OUT"; echo "selection failed" >&2; exit 2; }
 
 # Counts only: this output ends up in the public workflow log.
