@@ -618,6 +618,126 @@
       "response": []
     },
     {
+      "name": "GET /report-data/service-base-url-list?numDaysAgoMin=0&numDaysAgoMax=181 - 400 status when days are more than 180 apart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"/report-data/service-base-url-list should return 400 when numDaysAgoMin and numDaysAgoMax are more than 180 days apart\", function () {\r",
+              "    pm.response.to.have.status(400);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"/report-data/service-base-url-list should not return service base URL data when the date range exceeds 180 days\", function () {\r",
+              "    pm.expect(pm.response.text()).to.not.include(\"urlUptimeMonitorId\");\r",
+              "});\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{url}}/rest/report-data/service-base-url-list?numDaysAgoMin=0&numDaysAgoMax=181",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "rest",
+            "report-data",
+            "service-base-url-list"
+          ],
+          "query": [
+            {
+              "key": "numDaysAgoMin",
+              "value": "0"
+            },
+            {
+              "key": "numDaysAgoMax",
+              "value": "181"
+            }
+          ]
+        },
+        "description": "/report-data/service-base-url-list should return 400 when the days are more than 6 months (180 days) apart"
+      },
+      "response": []
+    },
+    {
+      "name": "GET /report-data/service-base-url-list?numDaysAgoMin=90&numDaysAgoMax=0 - 400 status when min is greater than max",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"/report-data/service-base-url-list should return 400 when numDaysAgoMin is greater than numDaysAgoMax\", function () {\r",
+              "    pm.response.to.have.status(400);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"/report-data/service-base-url-list should not return service base URL data when the days are in the wrong order\", function () {\r",
+              "    pm.expect(pm.response.text()).to.not.include(\"urlUptimeMonitorId\");\r",
+              "});\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{url}}/rest/report-data/service-base-url-list?numDaysAgoMin=90&numDaysAgoMax=0",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "rest",
+            "report-data",
+            "service-base-url-list"
+          ],
+          "query": [
+            {
+              "key": "numDaysAgoMin",
+              "value": "90"
+            },
+            {
+              "key": "numDaysAgoMax",
+              "value": "0"
+            }
+          ]
+        },
+        "description": "/report-data/service-base-url-list should return 400 when numDaysAgoMin is greater than numDaysAgoMax"
+      },
+      "response": []
+    },
+    {
       "name": "GET /report-data/non-conformities/types - 200 status and valid response",
       "event": [
         {
