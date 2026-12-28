@@ -8,7 +8,9 @@ import org.springframework.stereotype.Component;
 
 import gov.healthit.chpl.developer.search.DeveloperSearchResult;
 import gov.healthit.chpl.domain.compliance.DirectReview;
-import gov.healthit.chpl.report.attestation.AttestationReportService;
+import gov.healthit.chpl.report.changeRequest.attestation.AttestationReportService;
+import gov.healthit.chpl.report.changeRequest.rwtResults.RwtResultsReportService;
+import gov.healthit.chpl.report.changeRequest.sbul.SbulReportService;
 import gov.healthit.chpl.report.criteriaattribute.CriteriaAttributeReportService;
 import gov.healthit.chpl.report.criteriamigrationreport.CriteriaMigrationReportDenormalized;
 import gov.healthit.chpl.report.criteriamigrationreport.CriteriaMigrationReportService;
@@ -56,6 +58,8 @@ public class ReportDataManager {
     private ListingReportsService listingReportsService;
     private DirectReviewReportsService directReviewReportsService;
     private AttestationReportService attestationReportService;
+    private RwtResultsReportService rwtResultsReportService;
+    private SbulReportService sbulReportService;
     private ReportMetadataDAO reportMetadataDao;
     private CriteriaAttributeReportService criteriaAttributeReportService;
     private CriteriaUpToDateReportService criteriaUpToDateReportService;
@@ -76,6 +80,8 @@ public class ReportDataManager {
             ListingReportsService listingReportsService,
             DirectReviewReportsService directReviewReportsService,
             AttestationReportService attestationReportService,
+            RwtResultsReportService rwtResultsReportService,
+            SbulReportService sbulReportService,
             ReportMetadataDAO reportMetadataDao,
             CriteriaAttributeReportService criteriaAttributeReportService,
             CriteriaUpToDateReportService criteriaUpToDateReportService,
@@ -96,6 +102,8 @@ public class ReportDataManager {
         this.serviceBaseUrlListReportService = serviceBaseUrlListReportService;
         this.directReviewReportsService = directReviewReportsService;
         this.attestationReportService = attestationReportService;
+        this.rwtResultsReportService = rwtResultsReportService;
+        this.sbulReportService = sbulReportService;
         this.reportMetadataDao = reportMetadataDao;
         this.criteriaAttributeReportService = criteriaAttributeReportService;
         this.criteriaUpToDateReportService = criteriaUpToDateReportService;
@@ -348,6 +356,16 @@ public class ReportDataManager {
     @Synchronized("lock")
     public AttestationReportService getAttestationReportService() {
         return attestationReportService;
+    }
+
+    @Synchronized("lock")
+    public RwtResultsReportService getRwtResultsReportService() {
+        return rwtResultsReportService;
+    }
+
+    @Synchronized("lock")
+    public SbulReportService getSbulReportService() {
+        return sbulReportService;
     }
 
     @Synchronized("lock")

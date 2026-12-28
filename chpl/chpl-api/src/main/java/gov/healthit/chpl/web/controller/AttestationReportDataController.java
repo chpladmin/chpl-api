@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import gov.healthit.chpl.developer.search.DeveloperSearchResult;
 import gov.healthit.chpl.report.ReportDataManager;
-import gov.healthit.chpl.report.attestation.AttestationSubmissionStatistics;
+import gov.healthit.chpl.report.changeRequest.attestation.AttestationSubmissionStatistics;
 import gov.healthit.chpl.scheduler.job.report.attestation.AttestationReport;
 import gov.healthit.chpl.scheduler.job.report.attestation.AttestationReportDeveloper;
 import gov.healthit.chpl.util.LogMethodUsage;
