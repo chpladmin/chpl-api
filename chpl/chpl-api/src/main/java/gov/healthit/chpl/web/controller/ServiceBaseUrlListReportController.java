@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import gov.healthit.chpl.exception.ValidationException;
 import gov.healthit.chpl.report.ReportDataManager;
 import gov.healthit.chpl.report.servicebaseurllistreport.UrlUptimeMonitorEx;
 import gov.healthit.chpl.report.servicebaseurllistreport.UrlUptimeMonitorSummary;
@@ -38,8 +39,11 @@ public class ServiceBaseUrlListReportController {
     })
     @LogMethodUsage
     @RequestMapping(value = "", method = RequestMethod.GET, produces = "application/json; charset=utf-8")
-    public @ResponseBody List<UrlUptimeMonitorEx> getUrlUptimeMonitorsWithinTheLastYear() {
-        return reportDataManager.getUrlUptimeMonitorsWithinTheLastYear();
+    public @ResponseBody List<UrlUptimeMonitorEx> getUrlUptimeMonitorsWithinTheLastYear(
+            @RequestParam(name = "numDaysAgoMin", required = false, defaultValue = "0") Integer numDaysAgoMin,
+            @RequestParam(name = "numDaysAgoMax", required = false, defaultValue = "30") Integer numDaysAgoMax)
+            throws ValidationException {
+        return reportDataManager.getUrlUptimeMonitors(numDaysAgoMin, numDaysAgoMax);
     }
 
     @Operation(summary = "Retrieves the data used to generate the Service Base Url List uptime summaries by Developer and URL.",
@@ -52,7 +56,8 @@ public class ServiceBaseUrlListReportController {
     @RequestMapping(value = "/uptime-summary", method = RequestMethod.GET, produces = "application/json; charset=utf-8")
     public @ResponseBody List<UrlUptimeMonitorSummary> getUrlUptimeMonitorsSummaries(
             @RequestParam(name = "numDaysAgoMin", required = false, defaultValue = "0") Integer numDaysAgoMin,
-            @RequestParam(name = "numDaysAgoMax", required = false, defaultValue = "30") Integer numDaysAgoMax) {
+            @RequestParam(name = "numDaysAgoMax", required = false, defaultValue = "30") Integer numDaysAgoMax)
+            throws ValidationException {
         return reportDataManager.getUrlUptimeMonitorsSummaries(numDaysAgoMin, numDaysAgoMax);
     }
 
