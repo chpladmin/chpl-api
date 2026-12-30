@@ -50,7 +50,7 @@ public class AttestationUpdatedEmail extends ChangeRequestEmail {
 
     private String createUpdatedHtmlMessage(ChangeRequest cr) {
         ChangeRequestAttestationSubmission details = (ChangeRequestAttestationSubmission) cr.getDetails();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd, YYYY");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd, yyyy");
         String period = formatter.format(details.getAttestationPeriod().getPeriodStart()) + " - " + formatter.format(details.getAttestationPeriod().getPeriodEnd());
         return chplHtmlEmailBuilder.initialize()
                 .heading("Developer Attestations Submitted")

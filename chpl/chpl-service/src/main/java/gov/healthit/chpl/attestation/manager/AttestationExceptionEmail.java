@@ -58,7 +58,7 @@ public class AttestationExceptionEmail {
         }
 
         private String createExceptionHtmlMessage(AttestationPeriodDeveloperException attestationException) {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd, YYYY");
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd, yyyy");
             return chplHtmlEmailBuilder.initialize()
                     .heading("Developer Attestations Submission Reopened")
                     .paragraph("", String.format(emailBody, getActingBody(), formatter.format(attestationException.getExceptionEnd())))
